@@ -146,6 +146,17 @@ ol.tl li::before{
 .wbox small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .wnote{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 12px}
 .dress{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
+.route{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.route h2{margin:0 0 4px;font-size:17px}
+.route h3{font-size:14px;margin:16px 0 6px;font-weight:700}
+.route .lead{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:10px}
+.steps li{counter-increment:st;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15px}
+.steps li::before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.steps b{display:block;font-weight:700}
+.steps span{display:block;font-size:13px;color:var(--muted)}
+.route .sum th{width:96px}
+.tipl{margin:6px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
 /* svg map */
 .m-grid{stroke:var(--line);stroke-width:1}
 .m-route{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 6}
@@ -192,11 +203,38 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
   <p class="daytitle">오후 입국이라 난바권 가벼운 일정</p>
   <span class="wx">평년 낮 12℃ · 밤 5℃ · 저녁 강바람 주의</span>
   <div class="mapbox" data-map="day1"></div>
+
+  <div class="route">
+    <h2>공항에서 숙소까지</h2>
+    <p class="lead">간사이공항에서 난카이 라피트로 난바까지 가고, 호텔로 가는 방법이에요. 전체 약 1시간 30분을 잡으세요.</p>
+    <ol class="steps">
+      <li><div><b>입국 심사와 수하물 수령</b><span>12:05 도착, 보통 12:50~13:20에 마치고 나와요</span></div></li>
+      <li><div><b>난카이 간사이공항역으로 이동</b><span>도착 터미널에서 간사이공항역(JR·난카이) 안내판을 따라가요</span></div></li>
+      <li><div><b>난카이 라피트를 타고 난카이 난바역까지</b><span>약 40분, 전 좌석 지정석이라 승차권이 필요해요. 13:30~14:00 열차를 목표로 하세요</span></div></li>
+      <li><div><b>난바역에서 호텔까지</b><span>짐이 많으면 택시, 가벼우면 걸어가요. 지도 좌표 기준 약 1.1km라 걸어서 15~20분 예상이에요</span></div></li>
+      <li><div><b>호텔에 짐 맡기기</b><span>14:45쯤 도착, 체크인 전이면 프런트에 짐만 맡기고 바로 나가요</span></div></li>
+    </ol>
+
+    <h3>열차 비교</h3>
+    <table class="sum">
+      <tr><th>라피트</th><td>약 34~39분, 지정석, 레귤러 1,490엔(승차권 970 + 특급권 520). 앱 전용 디지털 티켓은 1,300엔</td></tr>
+      <tr><th>공항급행</th><td>약 44~47분, 지정석 없음, 970엔. 5~10분 더 걸리지만 가장 저렴해요</td></tr>
+    </table>
+
+    <h3>알아둘 점</h3>
+    <ul class="tipl">
+      <li>요금은 2026년 4월 개정 기준이에요. 시간표와 요금은 난카이 공식 사이트에서 한 번 더 확인하세요</li>
+      <li>라피트는 인터넷으로 미리 사 두면 공항에서 줄을 서지 않아도 돼요</li>
+      <li>호텔에서 가장 가까운 지하철역은 정확히 확인하지 못했어요. 아래 지도 링크에서 걸어가는 길과 시간을 확인하세요</li>
+    </ul>
+    <a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=Kansai+International+Airport&destination=34.6690391,135.5117587&travelmode=transit">공항에서 호텔까지 경로 열기</a>
+    <a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=Nankai+Namba+Station&destination=34.6690391,135.5117587&travelmode=walking">난바역에서 호텔까지 걷는 길</a>
+  </div>
   <ol class="tl">
-    <li><div class="time">12:05</div><div class="card"><h3>간사이공항 도착</h3><p>입국과 수하물 수령 후 13:00쯤 출발</p></div></li>
-    <li><div class="time">13:00</div><div class="card"><h3>난카이 공항선으로 난바행</h3><p>약 40분, 난카이 난바역에서 호텔까지 걸어서 10분쯤</p></div></li>
-    <li><div class="time">14:30</div><div class="card"><h3>호텔에 짐 맡기기</h3><p>체크인 전일 수 있어요</p></div></li>
-    <li><div class="time">15:00</div><div class="card"><h3>늦은 점심</h3><p>도톤보리에서 타코야키, 오코노미야키</p></div></li>
+    <li><div class="time">12:05</div><div class="card"><h3>간사이공항 도착</h3><p>입국과 수하물 수령 후 13:20쯤 난카이 승강장으로</p></div></li>
+    <li><div class="time">13:30</div><div class="card"><h3>난카이 라피트로 난바행</h3><p>약 40분, 난카이 난바역에서 호텔까지는 택시나 도보 15~20분</p></div></li>
+    <li><div class="time">14:45</div><div class="card"><h3>호텔에 짐 맡기기</h3><p>체크인 전일 수 있어요</p></div></li>
+    <li><div class="time">15:30</div><div class="card"><h3>늦은 점심</h3><p>도톤보리에서 타코야키, 오코노미야키</p></div></li>
     <li><div class="time">16:30</div><div class="card"><h3>도톤보리와 신사이바시스지 산책</h3><p>해가 지고 30분쯤 뒤에 글리코 간판이 가장 예뻐요</p></div></li>
     <li><div class="time">17:30</div><div class="card"><h3>미도스지 일루미네이션</h3><p>약 17:00부터 다음 날 01:00, 12/31까지</p>
       <div class="tags"><span class="tag">겨울 한정</span></div></div></li>
@@ -258,7 +296,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     <li><div class="time">08:30</div><div class="card"><h3>조식과 짐 정리</h3><p>위탁수하물 15kg 제한 확인, 피규어 박스 부피 주의</p></div></li>
     <li><div class="time">09:30</div><div class="card"><h3>도톤보리와 난바에서 마지막 쇼핑</h3><p>돈키호테, 드럭스토어에서 선물</p></div></li>
     <li><div class="time">12:00</div><div class="card"><h3>점심</h3></div></li>
-    <li><div class="time">13:30</div><div class="card"><h3>호텔에서 짐 찾고 난카이 난바역으로</h3><p>늦어도 14:00에는 난바에서 출발</p>
+    <li><div class="time">13:00</div><div class="card"><h3>호텔에서 짐 찾고 난카이 난바역으로</h3><p>호텔에서 난바역까지 걸어서 15~20분 예상, 늦어도 14:00에는 난바에서 출발</p>
       <div class="tags"><span class="tag">마지노선 14:00</span></div></div></li>
     <li><div class="time">15:00</div><div class="card"><h3>간사이공항 도착, 체크인</h3><p>출발 3시간 전쯤</p></div></li>
     <li><div class="time">18:00</div><div class="card"><h3>KIX 출발</h3></div></li>
