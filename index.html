@@ -1,1 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오사카 여행계획</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* layout idea: 모바일 세로 타임라인, 상단 고정 요일 탭, 날짜마다 약도와 구글 지도 경로 버튼 */
+:root{
+  --bg:#f5f3ef;
+  --card:#ffffff;
+  --ink:#1c2230;
+  --muted:#667085;
+  --line:#e3e0d9;
+  --accent:#d3402b;
+  --accent-soft:#fbe6e1;
+  --navy:#223a5e;
+  --mapbg:#eef1f4;
+  --warn:#8a5a00;
+  --warn-soft:#fff1d1;
+  --font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121722;
+    --card:#1b2231;
+    --ink:#eef0f5;
+    --muted:#9aa3b5;
+    --line:#2b3446;
+    --accent:#ff7a63;
+    --accent-soft:#3a2420;
+    --navy:#8fb3ea;
+    --mapbg:#161d2b;
+    --warn:#f4c76a;
+    --warn-soft:#3a3018;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121722;
+  --card:#1b2231;
+  --ink:#eef0f5;
+  --muted:#9aa3b5;
+  --line:#2b3446;
+  --accent:#ff7a63;
+  --accent-soft:#3a2420;
+  --navy:#8fb3ea;
+  --mapbg:#161d2b;
+  --warn:#f4c76a;
+  --warn-soft:#3a3018;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font);font-size:16px;line-height:1.55;
+  padding-bottom:calc(32px + env(safe-area-inset-bottom));
+}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{padding:calc(26px + env(safe-area-inset-top)) 0 16px}
+.eyebrow{font-size:13px;font-weight:700;color:var(--accent)}
+h1{font-size:30px;line-height:1.2;margin:6px 0 4px;font-weight:900;text-wrap:balance}
+.sub{color:var(--muted);font-size:15px;margin:0}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.fact b{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-bottom:2px}
+.fact span{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.fact.wide{grid-column:1 / -1}
+.tabs{
+  position:sticky;top:0;z-index:5;background:var(--bg);
+  border-bottom:1px solid var(--line);padding:10px 0;
+}
+.tabs .wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tab{
+  font:inherit;font-size:14px;font-weight:700;text-align:center;line-height:1.25;
+  padding:7px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  cursor:pointer;min-width:0;
+}
+.tab small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab[aria-selected="true"] small{color:#fff}
+.tab:focus-visible,.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel[hidden]{display:none}
+.panel{padding-top:20px}
+.dayhead{display:flex;align-items:baseline;gap:10px;margin-bottom:2px}
+.date{font-size:26px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums}
+.dayname{font-size:14px;font-weight:700;color:var(--accent)}
+.daytitle{color:var(--muted);font-size:14px;margin:0 0 14px}
+h2{font-size:17px;margin:22px 0 8px;font-weight:900}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.mapbox h3{font-size:14px;margin:0 0 8px;font-weight:700}
+.mapbox svg{display:block;width:100%;height:auto;border-radius:8px;background:var(--mapbg)}
+.legend{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
+.legend li{display:flex;gap:8px;align-items:flex-start}
+.legend i{
+  flex:none;width:20px;height:20px;border-radius:50%;background:var(--navy);color:var(--card);
+  font-style:normal;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.legend .ap{color:var(--muted)}
+.mapnote{font-size:12px;color:var(--muted);margin:8px 0 0}
+.btn{
+  display:block;text-align:center;text-decoration:none;font-weight:700;font-size:15px;
+  background:var(--navy);color:var(--card);border-radius:10px;padding:11px 14px;margin-top:10px;
+}
+.map{
+  display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--navy);
+  text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;
+}
+.map:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ol.tl{list-style:none;margin:0;padding:0;position:relative}
+ol.tl::before{content:"";position:absolute;left:51px;top:8px;bottom:8px;width:2px;background:var(--line)}
+ol.tl li{display:grid;grid-template-columns:42px 1fr;gap:20px;position:relative;padding:0 0 14px}
+ol.tl li::before{
+  content:"";position:absolute;left:46px;top:8px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg);border:3px solid var(--accent);
+}
+.time{font-size:13px;font-weight:700;color:var(--muted);padding-top:3px;font-variant-numeric:tabular-nums;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-width:0;margin-left:14px}
+.card h3{font-size:16px;margin:0;font-weight:700;overflow-wrap:anywhere}
+.card p{margin:3px 0 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--accent-soft);color:var(--accent)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check label{
+  display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;font-size:15px;
+}
+.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.check input:checked + span{color:var(--muted);text-decoration:line-through}
+.sum{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sum th,.sum td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.sum th{width:82px;color:var(--muted);font-weight:500}
+.sum tr:last-child th,.sum tr:last-child td{border-bottom:0}
+/* svg map */
+.m-grid{stroke:var(--line);stroke-width:1}
+.m-route{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 6}
+.m-arrow{fill:var(--accent)}
+.m-dot{fill:var(--navy);stroke:var(--card);stroke-width:2}
+.m-dot.ap{fill:var(--card);stroke:var(--navy);stroke-width:2;stroke-dasharray:3 2}
+.m-num{fill:var(--card);font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:var(--font)}
+.m-num.ap{fill:var(--navy)}
+.m-txt{fill:var(--muted);font-size:11px;font-family:var(--font)}
+.m-scale{stroke:var(--muted);stroke-width:2}
+footer{margin-top:28px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">2026.12.16 – 12.19 · 3박 4일</div>
+    <h1>오사카 여행계획</h1>
+    <p class="sub">성인 3명 · 난바와 닛폰바시 중심, 피규어 쇼핑과 겨울 일루미네이션</p>
+    <div class="facts">
+      <div class="fact"><b>가는 편 (12/16)</b><span>제주항공 ICN 10:15 → KIX 12:05</span></div>
+      <div class="fact"><b>오는 편 (12/19)</b><span>제주항공 KIX 18:00 출발</span></div>
+      <div class="fact wide"><b>숙소</b><span>도톤보리 크리스탈 엑스 호텔 (Kawarayamachi 3-6-15)</span><br>
+        <a class="map" href="https://www.google.com/maps/search/?api=1&query=Dotonbori+Crystal+Exe+Hotel+Osaka">지도에서 보기</a></div>
+    </div>
+  </div>
+</header>
 
+<div class="tabs">
+  <div class="wrap" role="tablist" aria-label="요일별 일정">
+    <button class="tab" role="tab" id="tab-day1" aria-controls="day1" aria-selected="true" data-day="day1">12/16<small>수</small></button>
+    <button class="tab" role="tab" id="tab-day2" aria-controls="day2" aria-selected="false" data-day="day2" tabindex="-1">12/17<small>목</small></button>
+    <button class="tab" role="tab" id="tab-day3" aria-controls="day3" aria-selected="false" data-day="day3" tabindex="-1">12/18<small>금</small></button>
+    <button class="tab" role="tab" id="tab-day4" aria-controls="day4" aria-selected="false" data-day="day4" tabindex="-1">12/19<small>토</small></button>
+    <button class="tab" role="tab" id="tab-todo" aria-controls="todo" aria-selected="false" data-day="todo" tabindex="-1">준비<small>확인</small></button>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section class="panel" id="day1" role="tabpanel" aria-labelledby="tab-day1">
+  <div class="dayhead"><span class="date">12/16</span><span class="dayname">수요일 · 도착</span></div>
+  <p class="daytitle">오후 입국이라 난바권 가벼운 일정</p>
+  <div class="mapbox" data-map="day1"></div>
+  <ol class="tl">
+    <li><div class="time">12:05</div><div class="card"><h3>간사이공항 도착</h3><p>입국과 수하물 수령 후 13:00쯤 출발</p></div></li>
+    <li><div class="time">13:00</div><div class="card"><h3>난카이 공항선으로 난바행</h3><p>약 40분, 난카이 난바역에서 호텔까지 걸어서 10분쯤</p></div></li>
+    <li><div class="time">14:30</div><div class="card"><h3>호텔에 짐 맡기기</h3><p>체크인 전일 수 있어요</p></div></li>
+    <li><div class="time">15:00</div><div class="card"><h3>늦은 점심</h3><p>도톤보리에서 타코야키, 오코노미야키</p></div></li>
+    <li><div class="time">16:30</div><div class="card"><h3>도톤보리와 신사이바시스지 산책</h3><p>해가 지고 30분쯤 뒤에 글리코 간판이 가장 예뻐요</p></div></li>
+    <li><div class="time">17:30</div><div class="card"><h3>미도스지 일루미네이션</h3><p>약 17:00부터 다음 날 01:00, 12/31까지</p>
+      <div class="tags"><span class="tag">겨울 한정</span></div></div></li>
+    <li><div class="time">19:00</div><div class="card"><h3>저녁 후 휴식</h3></div></li>
+  </ol>
+</section>
+
+<section class="panel" id="day2" role="tabpanel" aria-labelledby="tab-day2" hidden>
+  <div class="dayhead"><span class="date">12/17</span><span class="dayname">목요일 · 피규어와 점등</span></div>
+  <p class="daytitle">닛폰바시 하루 쇼핑, 저녁은 나카노시마</p>
+  <div class="mapbox" data-map="day2a"></div>
+  <div class="mapbox" data-map="day2b"></div>
+  <ol class="tl">
+    <li><div class="time">10:30</div><div class="card"><h3>스루가야 닛폰바시 본관</h3><p>10:00~21:00 영업</p>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=SURUGA-YA+Osaka+Nipponbashi+Main+Building">지도</a></div></li>
+    <li><div class="time">11:30</div><div class="card"><h3>애니메이트 닛폰바시 별관</h3><p>닛폰바시 4-15-17</p>
+      <div class="tags"><span class="tag warn">영업시간·이벤트 확인</span></div>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%82%A2%E3%83%8B%E3%83%A1%E3%82%A4%E3%83%88%E5%A4%A7%E9%98%AA%E6%97%A5%E6%9C%AC%E6%A9%8B+%E5%88%A5%E9%A4%A8">지도</a></div></li>
+    <li><div class="time">12:30</div><div class="card"><h3>만다라케 그랜드 카오스</h3><p>12:00~20:00, 오전에는 닫혀 있어요</p>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=Mandarake+Grand+Chaos+Osaka">지도</a></div></li>
+    <li><div class="time">13:30</div><div class="card"><h3>스루가야 덴덴타운점</h3><p>12:00~21:00, 닛폰바시 4-10-1</p>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=%E9%A7%BF%E6%B2%B3%E5%B1%8B+%E6%97%A5%E6%9C%AC%E6%A9%8B%E3%81%A7%E3%82%93%E3%81%A7%E3%82%93%E3%82%BF%E3%82%A6%E3%83%B3%E5%BA%97">지도</a></div></li>
+    <li><div class="time">14:30</div><div class="card"><h3>점심</h3><p>쇼핑 중간에 근처에서</p></div></li>
+    <li><div class="time">15:30</div><div class="card"><h3>가격 비교 후 2차 쇼핑</h3><p>같은 피규어도 가게마다 가격이 달라요. 필요하면 구로몬 시장 간식</p></div></li>
+    <li><div class="time">17:30</div><div class="card"><h3>나카노시마 빛의 르네상스</h3><p>중앙공회당 프로젝션 매핑 17:30~21:20 (12분 간격), 빛의 마켓 16:00~22:00, 무료</p>
+      <div class="tags"><span class="tag">12/11~12/25</span></div>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=Osaka+City+Central+Public+Hall">중앙공회당 지도</a></div></li>
+    <li><div class="time">20:00</div><div class="card"><h3>저녁 후 호텔 복귀</h3><p>요도야바시, 우메다 쪽에서 식사</p></div></li>
+  </ol>
+</section>
+
+<section class="panel" id="day3" role="tabpanel" aria-labelledby="tab-day3" hidden>
+  <div class="dayhead"><span class="date">12/18</span><span class="dayname">금요일 · 시내 관광</span></div>
+  <p class="daytitle">자유롭게 바꿀 수 있는 날</p>
+  <div class="mapbox" data-map="day3"></div>
+  <ol class="tl">
+    <li><div class="time">10:00</div><div class="card"><h3>오사카성</h3><p>9:00~18:00, 겨울이라 따뜻하게</p>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=Osaka+Castle">지도</a></div></li>
+    <li><div class="time">12:30</div><div class="card"><h3>점심</h3><p>오사카성 인근 또는 덴마바시 일대</p></div></li>
+    <li><div class="time">14:30</div><div class="card"><h3>신세카이와 츠텐카쿠</h3><p>쿠시카츠 간식, 츠텐카쿠 9:00~21:45</p>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=Tsutenkaku+Shinsekai">지도</a></div></li>
+    <li><div class="time">16:30</div><div class="card"><h3>아베노 하루카스 또는 추가 쇼핑</h3><p>못 산 피규어가 있으면 닛폰바시에 다시</p></div></li>
+    <li><div class="time">19:00</div><div class="card"><h3>마지막 밤 저녁</h3><p>야키니쿠, 샤브샤브 등 원하는 메뉴</p></div></li>
+  </ol>
+</section>
+
+<section class="panel" id="day4" role="tabpanel" aria-labelledby="tab-day4" hidden>
+  <div class="dayhead"><span class="date">12/19</span><span class="dayname">토요일 · 귀국</span></div>
+  <p class="daytitle">14:00까지는 난바를 출발</p>
+  <div class="mapbox">
+    <h3>호텔에서 간사이공항까지</h3>
+    <p class="mapnote" style="margin:0">공항은 도시와 멀어서 약도로 그리지 않았어요. 구글 지도에서 경로를 확인하세요.</p>
+    <a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=34.6690391,135.5117587&destination=Kansai+International+Airport&travelmode=transit">구글 지도에서 경로 열기</a>
+  </div>
+  <ol class="tl">
+    <li><div class="time">08:30</div><div class="card"><h3>조식과 짐 정리</h3><p>위탁수하물 15kg 제한 확인, 피규어 박스 부피 주의</p></div></li>
+    <li><div class="time">09:30</div><div class="card"><h3>도톤보리와 난바에서 마지막 쇼핑</h3><p>돈키호테, 드럭스토어에서 선물</p></div></li>
+    <li><div class="time">12:00</div><div class="card"><h3>점심</h3></div></li>
+    <li><div class="time">13:30</div><div class="card"><h3>호텔에서 짐 찾고 난카이 난바역으로</h3><p>늦어도 14:00에는 난바에서 출발</p>
+      <div class="tags"><span class="tag">마지노선 14:00</span></div></div></li>
+    <li><div class="time">15:00</div><div class="card"><h3>간사이공항 도착, 체크인</h3><p>출발 3시간 전쯤</p></div></li>
+    <li><div class="time">18:00</div><div class="card"><h3>KIX 출발</h3></div></li>
+  </ol>
+</section>
+
+<section class="panel" id="todo" role="tabpanel" aria-labelledby="tab-todo" hidden>
+  <h2 style="margin-top:0">출발 전 확인할 것</h2>
+  <ul class="check">
+    <li><label for="c1"><input type="checkbox" id="c1" data-k="c1"><span>애니메이트 별관 영업시간과 12/17 이벤트</span></label></li>
+    <li><label for="c2"><input type="checkbox" id="c2" data-k="c2"><span>위탁수하물 15kg 안에 들어오는지, 추가가 필요한지</span></label></li>
+    <li><label for="c3"><input type="checkbox" id="c3" data-k="c3"><span>호텔 체크인 시간과 짐 보관 가능 여부</span></label></li>
+    <li><label for="c4"><input type="checkbox" id="c4" data-k="c4"><span>난카이 공항선 승차권과 12/19 난바 출발 시간</span></label></li>
+    <li><label for="c5"><input type="checkbox" id="c5" data-k="c5"><span>따님이 꼭 사고 싶은 피규어 목록 정하기</span></label></li>
+  </ul>
+  <h2>하루 요약</h2>
+  <table class="sum">
+    <tr><th>12/16 수</th><td>도착, 도톤보리, 미도스지 점등</td></tr>
+    <tr><th>12/17 목</th><td>닛폰바시 피규어 투어, 나카노시마 점등</td></tr>
+    <tr><th>12/18 금</th><td>오사카성, 신세카이</td></tr>
+    <tr><th>12/19 토</th><td>마지막 쇼핑, 14:00 난바 출발, 18:00 비행기</td></tr>
+  </table>
+</section>
+
+<footer>영업시간은 구글 지도와 각 매장 공식 안내 기준이에요. 방문 전에 한 번 더 확인하세요.</footer>
+</main>
+
+<script>
+(function(){
+  /* 장소 좌표. approx는 주소 기준 대략 위치 */
+  var P = {
+    hotel:{name:'호텔(도톤보리 크리스탈 엑스)',lat:34.6690391,lng:135.5117587},
+    namba:{name:'난카이 난바역',lat:34.6629331,lng:135.5022953},
+    glico:{name:'글리코 간판',lat:34.6689189,lng:135.5010687},
+    suruga:{name:'스루가야 닛폰바시 본관',lat:34.6602042,lng:135.5057106},
+    annex:{name:'애니메이트 별관 (대략 위치)',lat:34.6585,lng:135.506,approx:true},
+    mandarake:{name:'만다라케 그랜드 카오스',lat:34.659152,lng:135.5056105},
+    nippon:{name:'닛폰바시 쇼핑 지역',lat:34.6602,lng:135.5057},
+    hall:{name:'오사카시 중앙공회당',lat:34.6935485,lng:135.5039123},
+    castle:{name:'오사카성',lat:34.6872571,lng:135.5258546},
+    tsuten:{name:'츠텐카쿠',lat:34.6524992,lng:135.5063058}
+  };
+  function ll(p){ return p.lat + ',' + p.lng; }
+  function dirUrl(origin, dest, ways, mode){
+    var u = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(origin)
+      + '&destination=' + encodeURIComponent(dest);
+    if (ways && ways.length) u += '&waypoints=' + ways.map(encodeURIComponent).join('%7C');
+    return u + '&travelmode=' + mode;
+  }
+  var MAPS = {
+    day1:{title:'12/16 이동 약도', stops:['namba','hotel','glico'], route:[0,1,2],
+      url:dirUrl(ll(P.namba), ll(P.glico), [ll(P.hotel)], 'walking')},
+    day2a:{title:'12/17 닛폰바시 쇼핑 약도', stops:['hotel','suruga','annex','mandarake'], route:[0,1,2,3,0],
+      url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.suruga),'アニメイト大阪日本橋 別館',ll(P.mandarake)], 'walking')},
+    day2b:{title:'12/17 닛폰바시에서 나카노시마까지', stops:['nippon','hall','hotel'], route:[0,1,2],
+      url:dirUrl(ll(P.nippon), ll(P.hotel), [ll(P.hall)], 'transit')},
+    day3:{title:'12/18 시내 관광 약도', stops:['hotel','castle','tsuten'], route:[0,1,2,0],
+      url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.castle), ll(P.tsuten)], 'transit')}
+  };
+
+  var W = 340, H = 250, PAD = 34;
+  var NICE = [50,100,200,500,1000,2000,5000];
+
+  function drawMap(box, cfg){
+    var pts = cfg.stops.map(function(k){ return P[k]; });
+    var lat0 = pts.reduce(function(s,p){return s+p.lat;},0)/pts.length;
+    var kx = Math.cos(lat0*Math.PI/180);
+    var xs = pts.map(function(p){return p.lng*kx;});
+    var ys = pts.map(function(p){return -p.lat;});
+    var minx=Math.min.apply(null,xs), maxx=Math.max.apply(null,xs);
+    var miny=Math.min.apply(null,ys), maxy=Math.max.apply(null,ys);
+    var dx=Math.max(maxx-minx,1e-6), dy=Math.max(maxy-miny,1e-6);
+    var s = Math.min((W-2*PAD)/dx, (H-2*PAD)/dy);
+    var ox = (W - dx*s)/2, oy = (H - dy*s)/2;
+    var xy = pts.map(function(p,i){ return [ox+(xs[i]-minx)*s, oy+(ys[i]-miny)*s]; });
+    var mPerPx = 111320/(s*(1/1)) ; /* 1도 = 111320m, s는 도당 px */
+    mPerPx = 111320/s;
+    var bar = NICE[0];
+    for (var i=0;i<NICE.length;i++){ if (NICE[i]/mPerPx <= 90) bar = NICE[i]; }
+    var barPx = bar/mPerPx;
+
+    var svg = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cfg.title+'">';
+    for (var g=1; g<4; g++){
+      svg += '<line class="m-grid" x1="'+(W*g/4)+'" y1="0" x2="'+(W*g/4)+'" y2="'+H+'"/>';
+      svg += '<line class="m-grid" x1="0" y1="'+(H*g/4)+'" x2="'+W+'" y2="'+(H*g/4)+'"/>';
+    }
+    var d = cfg.route.map(function(i,k){ return (k?'L':'M') + xy[i][0].toFixed(1)+' '+xy[i][1].toFixed(1); }).join(' ');
+    svg += '<path class="m-route" d="'+d+'"/>';
+    for (var k=0;k<cfg.route.length-1;k++){
+      var a = xy[cfg.route[k]], b = xy[cfg.route[k+1]];
+      var mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+      var ang = Math.atan2(b[1]-a[1], b[0]-a[0])*180/Math.PI;
+      if (Math.hypot(b[0]-a[0], b[1]-a[1]) > 26){
+        svg += '<polygon class="m-arrow" points="6,0 -5,-5 -5,5" transform="translate('+mx.toFixed(1)+' '+my.toFixed(1)+') rotate('+ang.toFixed(1)+')"/>';
+      }
+    }
+    pts.forEach(function(p,i){
+      var cls = p.approx ? ' ap' : '';
+      svg += '<circle class="m-dot'+cls+'" cx="'+xy[i][0].toFixed(1)+'" cy="'+xy[i][1].toFixed(1)+'" r="11"/>';
+      svg += '<text class="m-num'+cls+'" x="'+xy[i][0].toFixed(1)+'" y="'+xy[i][1].toFixed(1)+'">'+(i+1)+'</text>';
+    });
+    svg += '<line class="m-scale" x1="12" y1="'+(H-14)+'" x2="'+(12+barPx).toFixed(1)+'" y2="'+(H-14)+'"/>';
+    svg += '<text class="m-txt" x="12" y="'+(H-20)+'">'+(bar>=1000?(bar/1000)+'km':bar+'m')+'</text>';
+    svg += '<text class="m-txt" x="'+(W-12)+'" y="20" text-anchor="end">북 ↑</text>';
+    svg += '</svg>';
+
+    var legend = '<ul class="legend">' + pts.map(function(p,i){
+      return '<li><i>'+(i+1)+'</i><span'+(p.approx?' class="ap"':'')+'>'+p.name+'</span></li>';
+    }).join('') + '</ul>';
+    var note = '<p class="mapnote">지도 배경 없이 위치 관계만 그린 약도예요. 번호 순서대로 이동하고, 붉은 점선이 동선이에요.</p>';
+    var btn = '<a class="btn" href="'+cfg.url+'">구글 지도에서 경로 열기</a>';
+    box.innerHTML = '<h3>'+cfg.title+'</h3>' + svg + legend + note + btn;
+  }
+
+  document.querySelectorAll('[data-map]').forEach(function(box){
+    var cfg = MAPS[box.getAttribute('data-map')];
+    if (cfg) drawMap(box, cfg);
+  });
+
+  /* 탭 */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function show(id, focus){
+    if (!document.getElementById(id)) id = 'day1';
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-day') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      if (on && focus) t.focus();
+    });
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){
+      var id = t.getAttribute('data-day');
+      show(id);
+      try { history.replaceState(null, '', '#' + id); } catch(e){ location.hash = id; }
+      window.scrollTo({top:0});
+    });
+    t.addEventListener('keydown', function(e){
+      var n = null;
+      if (e.key === 'ArrowRight') n = tabs[(i+1)%tabs.length];
+      if (e.key === 'ArrowLeft') n = tabs[(i+tabs.length-1)%tabs.length];
+      if (n){ e.preventDefault(); show(n.getAttribute('data-day'), true); }
+    });
+  });
+  window.addEventListener('hashchange', function(){ show(location.hash.replace('#','')); });
+  show(location.hash.replace('#','') || 'day1');
+
+  /* 체크리스트 저장 */
+  var store = null;
+  try { store = window.localStorage; store.getItem('x'); } catch(e){ store = null; }
+  document.querySelectorAll('.check input').forEach(function(b){
+    if (store){ try { b.checked = store.getItem('osaka-' + b.dataset.k) === '1'; } catch(e){} }
+    b.addEventListener('change', function(){
+      if (!store) return;
+      try { store.setItem('osaka-' + b.dataset.k, b.checked ? '1' : '0'); } catch(e){}
+    });
+  });
+})();
+</script>
+</body>
+</html>
