@@ -115,8 +115,8 @@ h2{font-size:17px;margin:22px 0 8px;font-weight:900}
 .map:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 ol.tl{list-style:none;margin:0;padding:0;position:relative}
 ol.tl::before{content:"";position:absolute;left:51px;top:8px;bottom:8px;width:2px;background:var(--line)}
-ol.tl li{display:grid;grid-template-columns:42px 1fr;gap:20px;position:relative;padding:0 0 14px}
-ol.tl li::before{
+ol.tl > li{display:grid;grid-template-columns:42px 1fr;gap:20px;position:relative;padding:0 0 14px}
+ol.tl > li::before{
   content:"";position:absolute;left:46px;top:8px;width:12px;height:12px;border-radius:50%;
   background:var(--bg);border:3px solid var(--accent);
 }
@@ -160,6 +160,13 @@ ol.tl li::before{
 /* svg map */
 .m-grid{stroke:var(--line);stroke-width:1}
 .stepimg{width:100%;max-width:340px;height:auto;display:block;margin:8px 0 2px}
+.tapbtn{display:block;width:100%;text-align:left;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tapbtn .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tapbtn .chev{background:var(--warn-soft);color:var(--warn)}
+.detail{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.detail .steps li{padding:0}
+.detail .steps li::before{background:var(--accent)}
+.detail h4{margin:12px 0 6px;font-size:14px;color:var(--navy)}
 .linemap{width:100%;max-width:420px;height:auto;display:block;margin:6px 0 14px}
 .m-route{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 6}
 .m-arrow{fill:var(--accent)}
@@ -291,8 +298,33 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     <li><div class="time">15:30</div><div class="card"><h3>호텔에 짐 맡기기</h3><p>체크인 전일 수 있어요</p></div></li>
     <li><div class="time">15:45</div><div class="card"><h3>늦은 점심</h3><p>도톤보리에서 타코야키, 오코노미야키</p></div></li>
     <li><div class="time">16:30</div><div class="card"><h3>도톤보리와 신사이바시스지 산책</h3><p>해가 지고 30분쯤 뒤에 글리코 간판이 가장 예뻐요</p></div></li>
-    <li><div class="time">17:30</div><div class="card"><h3>미도스지 일루미네이션</h3><p>약 17:00부터 다음 날 01:00, 12/31까지</p>
-      <div class="tags"><span class="tag">겨울 한정</span></div></div></li>
+    <li><div class="time">17:30</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'코스 보기 ▾':'코스 접기 ▴'"><h3>미도스지 일루미네이션</h3><p>약 17:00부터 다음 날 01:00, 12/31까지</p>
+      <span class="tags"><span class="tag">겨울 한정</span><span class="tag chev">코스 보기 ▾</span></span></button>
+      <div class="detail" hidden>
+        <h4>기본 정보</h4>
+        <ul class="tipl">
+          <li>2026년 11월 3일~12월 31일, 17:00쯤부터 01:00까지, 무료예요</li>
+          <li>한신마에 교차로부터 난바 서쪽 출구 교차로까지 약 4km이고, 5개 구역으로 나뉘어요</li>
+          <li>지하철 미도스지선(빨강)이 같은 길 아래로 달려서 어느 구간에서든 타고 내리기 쉬워요</li>
+        </ul>
+        <h4>추천 코스 (12/16, 약 1시간)</h4>
+        <svg class="linemap" viewBox="0 0 340 340" role="img" aria-label="지하철 미도스지선 난바에서 우메다까지 일루미네이션 구간"><line x1="40" y1="50" x2="40" y2="290" stroke="#e5171f" stroke-width="8" stroke-linecap="round"/><circle cx="40" cy="50" r="11" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/><text x="66" y="55" font-size="15" font-weight="700" fill="var(--ink)" font-family="var(--font)">난바 M20</text><circle cx="40" cy="110" r="11" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/><text x="66" y="115" font-size="15" font-weight="700" fill="var(--ink)" font-family="var(--font)">신사이바시 M19</text><circle cx="40" cy="170" r="9" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><text x="66" y="175" font-size="15" font-weight="700" fill="var(--ink)" font-family="var(--font)">혼마치 M18</text><circle cx="40" cy="230" r="9" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><text x="66" y="235" font-size="15" font-weight="700" fill="var(--ink)" font-family="var(--font)">요도야바시 M17</text><circle cx="40" cy="290" r="9" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><text x="66" y="295" font-size="15" font-weight="700" fill="var(--ink)" font-family="var(--font)">우메다 M16</text><text x="66" y="84" font-size="12" font-weight="700" fill="var(--accent)" font-family="var(--font)">① 걸어서 구경 (약 1km, 20~30분)</text><text x="66" y="203" font-size="12" fill="var(--muted)" font-family="var(--font)">② 지하철로 이동 (선택)</text><text x="66" y="264" font-size="12" fill="var(--muted)" font-family="var(--font)">우메다 쪽은 이번에는 생략</text><text x="66" y="28" font-size="12" fill="var(--muted)" font-family="var(--font)">일루미네이션 전체 약 4km (난바~우메다)</text></svg>
+        <ol class="steps">
+          <li><div><b>도톤보리 글리코 간판 보고 미도스지 난바 쪽으로</b><span>16:30 산책 뒤 서쪽으로 걸어 미도스지 대로에 닿아요. 호텔에서 도톤보리까지는 걸어서 약 15분이에요</span></div></li>
+          <li><div><b>난바 → 신사이바시 걸어서 올라가기</b><span>대로 서쪽 보도를 따라 북쪽으로 약 1km, 천천히 20~30분이에요. 가로수 은행나무에 불이 켜져 있어요</span></div></li>
+          <li><div><b>신사이바시역 주변에서 사진 찍기</b><span>대로 양쪽 쇼핑가가 가까워 따뜻한 곳에서 쉬기 좋아요. 여기서 돌아가도 충분해요</span></div></li>
+          <li><div><b>더 보고 싶으면 지하철로 요도야바시까지</b><span>미도스지선 신사이바시(M19) → 혼마치(M18) → 요도야바시(M17), 2정거장이에요. 돌아올 때도 같은 선으로 난바(M20)까지 와요</span></div></li>
+        </ol>
+        <h4>알아둘 점</h4>
+        <ul class="tipl">
+          <li>12/17 저녁에 나카노시마 빛의 르네상스를 보러 가면 요도야바시 쪽 미도스지도 함께 볼 수 있어요</li>
+          <li>북쪽 북미도(기타미도) 앞에는 방문객 움직임에 맞춰 영상이 바뀌는 디지털 아트가 있다고 해요</li>
+          <li>저녁 바람이 차니 목도리와 장갑을 챙기세요. 사람이 많아 아이와 손을 잡고 다니세요</li>
+          <li>일정과 구역 안내는 바뀔 수 있어요. 공식 사이트에서 한 번 더 확인하세요</li>
+        </ul>
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=Namba+Station+Osaka+Metro&destination=Shinsaibashi+Station&travelmode=walking">난바에서 신사이바시까지 걷는 길</a>
+        <a class="btn" href="https://hikari-kyoen.com/core/midosuji/">공식 사이트 열기</a>
+      </div></div></li>
     <li><div class="time">19:00</div><div class="card"><h3>저녁 후 휴식</h3></div></li>
   </ol>
 </section>
