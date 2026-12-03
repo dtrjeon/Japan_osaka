@@ -190,6 +190,8 @@ ol.tl > li::before{
 .m-dot{fill:var(--navy);stroke:var(--card);stroke-width:2}
 .m-dot.ap{fill:var(--card);stroke:var(--navy);stroke-width:2;stroke-dasharray:3 2}
 .m-num{fill:var(--card);font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central;font-family:var(--font)}
+.m-ic{font-size:16px;text-anchor:middle;dominant-baseline:central}
+.legend .ico{flex:none}
 .m-num.ap{fill:var(--navy)}
 .m-txt{fill:var(--muted);font-size:11px;font-family:var(--font)}
 .m-scale{stroke:var(--muted);stroke-width:2}
@@ -717,18 +719,18 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
 (function(){
   /* 장소 좌표. approx는 주소 기준 대략 위치 */
   var P = {
-    hotel:{name:'호텔(도톤보리 크리스탈 엑스)',lat:34.6690391,lng:135.5117587},
-    namba:{name:'난카이 난바역',lat:34.6629331,lng:135.5022953},
-    nipponbashi:{name:'닛폰바시역 (K17, 대략 위치)',lat:34.6667,lng:135.5069,approx:true},
-    glico:{name:'글리코 간판',lat:34.6689189,lng:135.5010687},
-    suruga:{name:'스루가야 닛폰바시 본관',lat:34.6602042,lng:135.5057106},
-    annex:{name:'애니메이트 별관 (대략 위치)',lat:34.6585,lng:135.506,approx:true},
-    mandarake:{name:'만다라케 그랜드 카오스',lat:34.659152,lng:135.5056105},
-    nippon:{name:'닛폰바시 쇼핑 지역',lat:34.6602,lng:135.5057},
-    hall:{name:'오사카시 중앙공회당',lat:34.6935485,lng:135.5039123},
-    castle:{name:'오사카성',lat:34.6872571,lng:135.5258546},
-    tsuten:{name:'츠텐카쿠',lat:34.6524992,lng:135.5063058},
-    spa:{name:'스파월드 (대략 위치)',lat:34.6488,lng:135.5058,approx:true}
+    hotel:{ic:'🏨',name:'호텔(도톤보리 크리스탈 엑스)',lat:34.6690391,lng:135.5117587},
+    namba:{ic:'🚉',name:'난카이 난바역',lat:34.6629331,lng:135.5022953},
+    nipponbashi:{ic:'🚇',name:'닛폰바시역 (K17, 대략 위치)',lat:34.6667,lng:135.5069,approx:true},
+    glico:{ic:'🌆',name:'글리코 간판',lat:34.6689189,lng:135.5010687},
+    suruga:{ic:'🛍️',name:'스루가야 닛폰바시 본관',lat:34.6602042,lng:135.5057106},
+    annex:{ic:'🧸',name:'애니메이트 별관 (대략 위치)',lat:34.6585,lng:135.506,approx:true},
+    mandarake:{ic:'🎎',name:'만다라케 그랜드 카오스',lat:34.659152,lng:135.5056105},
+    nippon:{ic:'🛍️',name:'닛폰바시 쇼핑 지역',lat:34.6602,lng:135.5057},
+    hall:{ic:'🏛️',name:'오사카시 중앙공회당',lat:34.6935485,lng:135.5039123},
+    castle:{ic:'🏯',name:'오사카성',lat:34.6872571,lng:135.5258546},
+    tsuten:{ic:'🗼',name:'츠텐카쿠',lat:34.6524992,lng:135.5063058},
+    spa:{ic:'♨️',name:'스파월드 (대략 위치)',lat:34.6488,lng:135.5058,approx:true}
   };
   function ll(p){ return p.lat + ',' + p.lng; }
   function dirUrl(origin, dest, ways, mode){
@@ -787,6 +789,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     pts.forEach(function(p,i){
       var cls = p.approx ? ' ap' : '';
       svg += '<circle class="m-dot'+cls+'" cx="'+xy[i][0].toFixed(1)+'" cy="'+xy[i][1].toFixed(1)+'" r="11"/>';
+      svg += '<text class="m-ic" x="'+xy[i][0].toFixed(1)+'" y="'+(xy[i][1]-19).toFixed(1)+'">'+p.ic+'</text>';
       svg += '<text class="m-num'+cls+'" x="'+xy[i][0].toFixed(1)+'" y="'+xy[i][1].toFixed(1)+'">'+(i+1)+'</text>';
     });
     svg += '<line class="m-scale" x1="12" y1="'+(H-14)+'" x2="'+(12+barPx).toFixed(1)+'" y2="'+(H-14)+'"/>';
@@ -795,9 +798,9 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     svg += '</svg>';
 
     var legend = '<ul class="legend">' + pts.map(function(p,i){
-      return '<li><i>'+(i+1)+'</i><span'+(p.approx?' class="ap"':'')+'>'+p.name+'</span></li>';
+      return '<li><i>'+(i+1)+'</i><span class="ico">'+p.ic+'</span><span'+(p.approx?' class="ap"':'')+'>'+p.name+'</span></li>';
     }).join('') + '</ul>';
-    var note = '<p class="mapnote">지도 배경 없이 위치 관계만 그린 약도예요. 번호 순서대로 이동하고, 붉은 점선이 동선이에요.</p>';
+    var note = '<p class="mapnote">지도 배경 없이 위치 관계만 그린 약도예요. 번호 순서대로 이동하고, 붉은 점선이 동선이에요. 🏨 호텔 · 🚉🚇 역 · 🏯🗼🏛️🌆 관광지 · 🛍️🧸🎎 쇼핑 · ♨️ 온천이에요.</p>';
     var btn = '<a class="btn" href="'+cfg.url+'">구글 지도에서 경로 열기</a>';
     box.innerHTML = '<h3>'+cfg.title+'</h3>' + svg + legend + note + btn;
   }
