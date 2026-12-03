@@ -76,7 +76,7 @@ h1{font-size:30px;line-height:1.2;margin:6px 0 4px;font-weight:900;text-wrap:bal
   position:sticky;top:0;z-index:5;background:var(--bg);
   border-bottom:1px solid var(--line);padding:10px 0;
 }
-.tabs .wrap{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.tabs .wrap{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .tab{
   font:inherit;font-size:14px;font-weight:700;text-align:center;line-height:1.25;
   padding:7px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);
@@ -202,6 +202,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     <button class="tab" role="tab" id="tab-day3" aria-controls="day3" aria-selected="false" data-day="day3" tabindex="-1">12/18<small>금</small></button>
     <button class="tab" role="tab" id="tab-day4" aria-controls="day4" aria-selected="false" data-day="day4" tabindex="-1">12/19<small>토</small></button>
     <button class="tab" role="tab" id="tab-weather" aria-controls="weather" aria-selected="false" data-day="weather" tabindex="-1">날씨<small>옷차림</small></button>
+    <button class="tab" role="tab" id="tab-food" aria-controls="food" aria-selected="false" data-day="food" tabindex="-1">맛집<small>리스트</small></button>
     <button class="tab" role="tab" id="tab-todo" aria-controls="todo" aria-selected="false" data-day="todo" tabindex="-1">준비<small>확인</small></button>
   </div>
 </div>
@@ -465,6 +466,24 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
   </table>
   <a class="btn" href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=270000">일본 기상청 오사카 예보 보기</a>
   <a class="btn" href="https://www.google.com/search?q=%EC%98%A4%EC%82%AC%EC%B9%B4+%EB%82%A0%EC%94%A8">구글에서 오사카 날씨 검색</a>
+</section>
+
+<section class="panel" id="food" role="tabpanel" aria-labelledby="tab-food" hidden>
+  <h2 style="margin-top:0">난바·도톤보리 맛집 리스트</h2>
+  <p class="lead" style="margin:0 0 12px;font-size:14px;color:var(--muted)">내 Notion 리스트를 옮긴 목록이에요. 영업시간, 가격, 휴무일은 바뀔 수 있으니 방문 전에 지도에서 한 번 더 확인하세요.</p>
+  <h3 style="font-size:15px;margin:14px 0 8px">스시 (寿司)</h3>
+    <div class="card" style="margin-left:0;margin-bottom:10px"><h3>고우카이 다찌즈시 니혼바시점</h3><p style="margin:2px 0 0">豪快 立ち寿司 日本橋店</p>
+      <div class="tags" style="margin-top:6px"><span class="tag">스시</span><span class="tag">난바·니혼바시</span></div>
+      <ul class="tipl"><li>난바·니혼바시 쪽에서 찾기 좋은 로컬 스시집이에요</li><li>주소: 大阪府大阪市中央区日本橋2-5-20</li><li>타베로그에서도 매장이 확인된다고 해요</li><li>전화 <a class="map" style="display:inline-block" href="tel:08035095522">080-3509-5522</a></li></ul>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=%E8%B1%AA%E5%BF%AB%20%E7%AB%8B%E3%81%A1%E5%AF%BF%E5%8F%B8%20%E6%97%A5%E6%9C%AC%E6%A9%8B%E5%BA%97%20%E5%A4%A7%E9%98%AA%E5%BA%9C%E5%A4%A7%E9%98%AA%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E6%97%A5%E6%9C%AC%E6%A9%8B2-5-20">지도 보기</a></div>
+    <div class="card" style="margin-left:0;margin-bottom:10px"><h3>사카에 스시 타마야초점</h3><p style="margin:2px 0 0">さかえすし 玉屋町店</p>
+      <div class="tags" style="margin-top:6px"><span class="tag">스시</span><span class="tag">소에몬초</span></div>
+      <ul class="tipl"><li>비교적 저렴한 편이고 주문하면 바로 나오는 편이에요</li><li>영업시간 18:00~다음날 04:30 (저녁 이후라 12/16 늦은 점심에는 맞지 않아요)</li><li>주소: 大阪府大阪市中央区宗右衛門町2-27</li><li>전화 <a class="map" style="display:inline-block" href="tel:0662122263">06-6212-2263</a></li></ul>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=%E3%81%95%E3%81%8B%E3%81%88%E3%81%99%E3%81%97%20%E7%8E%89%E5%B1%8B%E7%94%BA%E5%BA%97%20%E5%A4%A7%E9%98%AA%E5%BA%9C%E5%A4%A7%E9%98%AA%E5%B8%82%E4%B8%AD%E5%A4%AE%E5%8C%BA%E5%AE%97%E5%8F%B3%E8%A1%9B%E9%96%80%E7%94%BA2-27">지도 보기</a></div>
+    <div class="card" style="margin-left:0;margin-bottom:10px"><h3>우오신 스시 (원조 붓치기 스시 우오신 미나미점)</h3><p style="margin:2px 0 0">元祖ぶっちぎり寿司 魚心 南店</p>
+      <div class="tags" style="margin-top:6px"><span class="tag">스시</span></div>
+      <ul class="tipl"><li>상세 정보는 리스트에서 더 받는 대로 추가할게요</li></ul>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=%E5%85%83%E7%A5%96%E3%81%B6%E3%81%A3%E3%81%A1%E3%81%8E%E3%82%8A%E5%AF%BF%E5%8F%B8%20%E9%AD%9A%E5%BF%83%20%E5%8D%97%E5%BA%97%20%E5%A4%A7%E9%98%AA">지도 보기</a></div>
 </section>
 
 <section class="panel" id="todo" role="tabpanel" aria-labelledby="tab-todo" hidden>
