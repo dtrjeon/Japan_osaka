@@ -423,7 +423,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
 
 <section class="panel" id="day3" role="tabpanel" aria-labelledby="tab-day3" hidden>
   <div class="dayhead"><span class="date">12/18</span><span class="dayname">금요일 · 시내 관광</span></div>
-  <p class="daytitle">자유롭게 바꿀 수 있는 날</p>
+  <p class="daytitle">오사카성, 신세카이, 스파월드</p>
   <span class="wx">오사카성은 야외라 바람막이 · 신세카이 도보 많음</span>
   <div class="mapbox" data-map="day3"></div>
   <ol class="tl">
@@ -432,7 +432,32 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     <li><div class="time">12:30</div><div class="card"><h3>점심</h3><p>오사카성 인근 또는 덴마바시 일대</p></div></li>
     <li><div class="time">14:30</div><div class="card"><h3>신세카이와 츠텐카쿠</h3><p>쿠시카츠 간식, 츠텐카쿠 9:00~21:45</p>
       <a class="map" href="https://www.google.com/maps/search/?api=1&query=Tsutenkaku+Shinsekai">지도</a></div></li>
-    <li><div class="time">16:30</div><div class="card"><h3>아베노 하루카스 또는 추가 쇼핑</h3><p>못 산 피규어가 있으면 닛폰바시에 다시</p></div></li>
+    <li><div class="time">16:00</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'정보 보기 ▾':'정보 접기 ▴'"><h3>스파월드</h3><p>츠텐카쿠 바로 옆 대형 테마 온천, 약 2시간 반</p>
+      <span class="tags"><span class="tag">온천</span><span class="tag chev">정보 보기 ▾</span></span></button>
+      <div class="detail" hidden>
+        <h4>기본 정보</h4>
+        <ul class="tipl">
+          <li>세계 12개국 17종류의 테마 온천을 즐길 수 있어요</li>
+          <li>작년에 리뉴얼해서 시설이 깨끗해요</li>
+          <li>1인 1,500엔(약 12,700원)으로 가성비가 좋다고 해요. 평일 중학생 이상 2,000엔(약 17,000원)으로 안내한 곳도 있으니 입장 전에 요금을 확인하세요</li>
+          <li>사우나와 노천탕이 있어요</li>
+          <li>가족탕은 미리 예약하면 프라이빗하게 쓸 수 있어요</li>
+          <li>어메니티가 갖춰져 있어서 빈손으로 가도 돼요</li>
+          <li>주소: 3 Chome-4-24 Ebisuhigashi, Naniwa Ward, Osaka 556-0002</li>
+        </ul>
+        <h4>가는 길</h4>
+        <ul class="tipl">
+          <li>신세카이 츠텐카쿠에서 걸어서 몇 분 거리예요. 14:30 신세카이 구경 뒤 이어서 가요</li>
+          <li>돌아올 때는 도부쓰엔마에역(K19)에서 사카이스지선을 타면 닛폰바시역(K17)까지 2정거장이에요</li>
+        </ul>
+        <h4>확인할 것</h4>
+        <ul class="tipl">
+          <li>영업시간, 문신 규정, 가족탕 예약 방법은 공식 사이트에서 확인하세요</li>
+          <li>목욕 뒤 저녁 19:00 식사까지 여유를 두려고 약 2시간 반으로 잡았어요</li>
+        </ul>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Spa%20World%203-4-24%20Ebisuhigashi%20Naniwa%20Ward%20Osaka">지도에서 보기</a>
+        <a class="btn" href="tel:+81666310001">전화하기 (+81 6-6631-0001)</a>
+      </div></div></li>
     <li><div class="time">19:00</div><div class="card"><h3>마지막 밤 저녁</h3><p>야키니쿠, 샤브샤브 등 원하는 메뉴</p></div></li>
   </ol>
 </section>
@@ -635,6 +660,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     <li><label for="c4"><input type="checkbox" id="c4" data-k="c4"><span>난카이 공항선 승차권과 12/19 난바 출발 시간</span></label></li>
     <li><label for="c8"><input type="checkbox" id="c8" data-k="c8"><span>12/16 제1터미널에서 ICOCA 1인 1장 사기(2,000엔), 12/19 출국 전 반납하기</span></label></li>
     <li><label for="c6"><input type="checkbox" id="c6" data-k="c6"><span>출발 일주일 전 날씨 예보 확인, 목도리와 접이식 우산 챙기기</span></label></li>
+    <li><label for="c9"><input type="checkbox" id="c9" data-k="c9"><span>12/18 스파월드 영업시간, 요금, 문신 규정, 가족탕 예약 확인하기</span></label></li>
     <li><label for="c7"><input type="checkbox" id="c7" data-k="c7"><span>12/16 도착은 제2터미널, 12/19 출발은 제1터미널인 것 기억하기</span></label></li>
     <li><label for="c5"><input type="checkbox" id="c5" data-k="c5"><span>따님이 꼭 사고 싶은 피규어 목록 정하기</span></label></li>
   </ul>
@@ -664,7 +690,8 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     nippon:{name:'닛폰바시 쇼핑 지역',lat:34.6602,lng:135.5057},
     hall:{name:'오사카시 중앙공회당',lat:34.6935485,lng:135.5039123},
     castle:{name:'오사카성',lat:34.6872571,lng:135.5258546},
-    tsuten:{name:'츠텐카쿠',lat:34.6524992,lng:135.5063058}
+    tsuten:{name:'츠텐카쿠',lat:34.6524992,lng:135.5063058},
+    spa:{name:'스파월드 (대략 위치)',lat:34.6488,lng:135.5058,approx:true}
   };
   function ll(p){ return p.lat + ',' + p.lng; }
   function dirUrl(origin, dest, ways, mode){
@@ -680,8 +707,8 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
       url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.suruga),'アニメイト大阪日本橋 別館',ll(P.mandarake)], 'walking')},
     day2b:{title:'12/17 닛폰바시에서 나카노시마까지', stops:['nippon','hall','hotel'], route:[0,1,2],
       url:dirUrl(ll(P.nippon), ll(P.hotel), [ll(P.hall)], 'transit')},
-    day3:{title:'12/18 시내 관광 약도', stops:['hotel','castle','tsuten'], route:[0,1,2,0],
-      url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.castle), ll(P.tsuten)], 'transit')}
+    day3:{title:'12/18 시내 관광 약도', stops:['hotel','castle','tsuten','spa'], route:[0,1,2,3,0],
+      url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.castle), ll(P.tsuten), ll(P.spa)], 'transit')}
   };
 
   var W = 340, H = 250, PAD = 34;
