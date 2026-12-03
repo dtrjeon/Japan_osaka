@@ -297,7 +297,33 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     <li><div class="time">14:00</div><div class="card"><h3>공항급행 → 지하철로 닛폰바시역</h3><p>난카이 공항급행 간사이공항 → 덴가차야(NK05), 사카이스지선(갈색) 환승 → 닛폰바시(K17), 호텔까지 도보 8~10분</p><div class="tags"><span class="tag">난카이 공항선</span><span class="tag">메트로 사카이스지선</span></div></div></li>
     <li><div class="time">15:30</div><div class="card"><h3>호텔에 짐 맡기기</h3><p>체크인 전일 수 있어요</p></div></li>
     <li><div class="time">15:45</div><div class="card"><h3>늦은 점심</h3><p>도톤보리에서 타코야키, 오코노미야키</p></div></li>
-    <li><div class="time">16:30</div><div class="card"><h3>도톤보리와 신사이바시스지 산책</h3><p>해가 지고 30분쯤 뒤에 글리코 간판이 가장 예뻐요</p></div></li>
+    <li><div class="time">16:30</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'볼거리 보기 ▾':'볼거리 접기 ▴'"><h3>도톤보리와 신사이바시스지 산책</h3><p>해가 지고 30분쯤 뒤에 글리코 간판이 가장 예뻐요</p>
+      <span class="tags"><span class="tag chev">볼거리 보기 ▾</span></span></button>
+      <div class="detail" hidden>
+        <h4>도톤보리 볼거리</h4>
+        <ul class="tipl">
+          <li><b>글리코 간판</b>: 에비스바시 남쪽 강변에 있는 오사카 대표 사진 명소예요. 지금 간판은 2014년에 새로 만든 6대째이고 LED 영상으로 바뀌어요</li>
+          <li><b>가니도라쿠 대게 간판</b>: 움직이는 커다란 게 간판이 길 쪽으로 튀어나와 있어요</li>
+          <li><b>쿠이다오레 타로</b>: 종과 북을 울리는 인형으로 도톤보리의 얼굴이에요. 처마 밑에서 연주하는 모습이 인기예요</li>
+          <li><b>코나몬 뮤지엄 문어 간판</b>: 문어 모양 간판이 눈에 띄어요</li>
+          <li><b>톤보리 리버 크루즈</b>: 배를 타고 강에서 거리 풍경을 봐요. 겨울 운항 시간은 현장이나 공식 사이트에서 확인하세요</li>
+          <li><b>톤보리 워크</b>: 총길이 약 2km의 강변 산책로예요. 밤에 간판 불빛이 강에 비쳐요</li>
+          <li><b>호젠지 요코초</b>: 도톤보리 남쪽의 좁은 골목 음식점가예요. 분위기 있는 사진이 나와요</li>
+        </ul>
+        <h4>신사이바시스지 볼거리</h4>
+        <ul class="tipl">
+          <li>에비스바시에서 이어지는 지붕 있는 상점가라 추워도 걷기 좋아요</li>
+          <li>드럭스토어, 잡화, 패션 가게가 이어져서 선물 구경에 좋아요</li>
+          <li>끝에서 미도스지 대로를 만나면 17:30 일루미네이션 코스로 이어져요</li>
+        </ul>
+        <h4>추천 순서 (약 1시간)</h4>
+        <ol class="steps">
+          <li><div><b>도톤보리 먹자골목 걷기</b><span>호텔에서 도톤보리 동쪽 끝으로 가서 서쪽으로 걸어요. 간판들을 차례로 보며 사진을 찍어요</span></div></li>
+          <li><div><b>에비스바시에서 글리코 간판</b><span>해가 지고 30분쯤 뒤가 가장 예뻐요. 다리 위가 붐비면 강변 계단에서 찍어요</span></div></li>
+          <li><div><b>신사이바시스지를 북쪽으로</b><span>상점가를 걸으며 구경하다가 미도스지 대로 쪽으로 나가요</span></div></li>
+        </ol>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Glico+Man+Sign+Dotonbori">글리코 간판 지도</a>
+      </div></div></li>
     <li><div class="time">17:30</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'코스 보기 ▾':'코스 접기 ▴'"><h3>미도스지 일루미네이션</h3><p>약 17:00부터 다음 날 01:00, 12/31까지</p>
       <span class="tags"><span class="tag">겨울 한정</span><span class="tag chev">코스 보기 ▾</span></span></button>
       <div class="detail" hidden>
