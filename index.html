@@ -166,6 +166,7 @@ ol.tl > li::before{
 .detail{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
 .detail .steps li{padding:0}
 .detail .steps li::before{background:var(--accent)}
+.tipl.food li{margin-bottom:6px}
 .detail h4{margin:12px 0 6px;font-size:14px;color:var(--navy)}
 .linemap{width:100%;max-width:420px;height:auto;display:block;margin:6px 0 14px}
 .m-route{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 6}
@@ -296,7 +297,25 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     <li><div class="time">12:05</div><div class="card"><h3>간사이공항 제2터미널 도착</h3><p>입국과 수하물 수령 후 무료 셔틀로 1터미널 난카이역으로</p><div class="tags"><span class="tag">제2터미널</span><span class="tag warn">터미널 확인</span></div></div></li>
     <li><div class="time">14:00</div><div class="card"><h3>공항급행 → 지하철로 닛폰바시역</h3><p>난카이 공항급행 간사이공항 → 덴가차야(NK05), 사카이스지선(갈색) 환승 → 닛폰바시(K17), 호텔까지 도보 8~10분</p><div class="tags"><span class="tag">난카이 공항선</span><span class="tag">메트로 사카이스지선</span></div></div></li>
     <li><div class="time">15:30</div><div class="card"><h3>호텔에 짐 맡기기</h3><p>체크인 전일 수 있어요</p></div></li>
-    <li><div class="time">15:45</div><div class="card"><h3>늦은 점심</h3><p>도톤보리에서 타코야키, 오코노미야키</p></div></li>
+    <li><div class="time">15:45</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'음식점 보기 ▾':'음식점 접기 ▴'"><h3>늦은 점심</h3><p>도톤보리에서 타코야키, 오코노미야키</p>
+      <span class="tags"><span class="tag chev">음식점 보기 ▾</span></span></button>
+      <div class="detail" hidden>
+        <h4>점심 후보</h4>
+        <ul class="tipl food">
+          <li><b>봉쿠라야 플러스 (나카자 구이다오레 빌딩 3층)</b> <span class="tag" style="margin-left:4px">오코노미야키</span><br>대로변 번잡함에서 조금 떨어진 3층이라 앉아서 먹기 편해요. 태블릿으로 주문하고 영어 메뉴가 있어요. 수요일 낮에도 영업해요<br><a class="map" href="https://www.google.com/maps/search/?api=1&query=Bonkuraya%20Plus%20Nakaza%20Kuidaore%20Building&query_place_id=ChIJs_QtT6nnAGAR7gMjgDFl0ms">지도</a></li>
+          <li><b>혼케 오오타코 도톤보리 본점</b> <span class="tag" style="margin-left:4px">타코야키</span><br>문어 조각이 큰 편이에요. 6개나 10개 중 골라 가볍게 먹기 좋고, 가게 안에 자리가 있어요<br><a class="map" href="https://www.google.com/maps/search/?api=1&query=Honke%20Ootako%20Dotonbori%20Honten&query_place_id=ChIJU3WQMmXnAGARss7JPdOEprc">지도</a></li>
+          <li><b>난바 오코노미야키 아지노야 본점</b> <span class="tag" style="margin-left:4px">오코노미야키</span><br>유명한 곳이라 줄이 길 수 있어요. 조리에 20~30분 걸려요. 점심 피크를 피하면 대기가 줄 수 있어요. 수요일 영업해요<br><a class="map" href="https://www.google.com/maps/search/?api=1&query=Namba%20Okonomiyaki%20Ajinoya%20Honten&query_place_id=ChIJvRX1cBPnAGARzhcHALQCKbw">지도</a></li>
+          <li><b>보테쥬 도톤보리 플래그십</b> <span class="tag" style="margin-left:4px">오코노미야키, 타코야키</span><br>늦은 밤까지 열고, 직원이 구워 줘서 직접 굽지 않아도 돼요<br><a class="map" href="https://www.google.com/maps/search/?api=1&query=BOTEJYU%20Flagship%20Store%20Dotonbori&query_place_id=ChIJ__-PgBTnAGAR72aBQjOag-Y">지도</a></li>
+          <li><b>타코야키 와나카 도톤보리</b> <span class="tag" style="margin-left:4px">타코야키</span><br>소스를 고를 수 있는 간식용이에요. 가게 뒤에 작은 자리가 있어요<br><a class="map" href="https://www.google.com/maps/search/?api=1&query=Takoyaki%20Wanaka%20Dotonbori&query_place_id=ChIJza-i6hHnAGAR07AQeEhDkh0">지도</a></li>
+        </ul>
+        <h4>고를 때 참고</h4>
+        <ul class="tipl">
+          <li>12/16은 수요일이에요. 오코노미야키 산페이는 저녁에만 열고, 도톤보리 테라스는 수요일 휴무라서 점심 후보에서 뺐어요</li>
+          <li>쿠시카츠 시로타야는 16:00~17:00에 쉬는 시간이 있어 15:45에는 맞지 않아요</li>
+          <li>15:45는 점심 피크가 지난 시간이라 줄이 짧은 편이에요. 타코야키는 뜨거우니 천천히 드세요</li>
+          <li>영업시간과 휴무일은 바뀔 수 있어요. 지도 링크에서 한 번 더 확인하세요</li>
+        </ul>
+      </div></div></li>
     <li><div class="time">16:30</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'볼거리 보기 ▾':'볼거리 접기 ▴'"><h3>도톤보리와 신사이바시스지 산책</h3><p>해가 지고 30분쯤 뒤에 글리코 간판이 가장 예뻐요</p>
       <span class="tags"><span class="tag chev">볼거리 보기 ▾</span></span></button>
       <div class="detail" hidden>
