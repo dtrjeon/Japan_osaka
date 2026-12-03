@@ -159,6 +159,7 @@ ol.tl li::before{
 .tipl{margin:6px 0 0;padding-left:18px;font-size:14px;display:grid;gap:4px}
 /* svg map */
 .m-grid{stroke:var(--line);stroke-width:1}
+.linemap{width:100%;max-width:420px;height:auto;display:block;margin:6px 0 14px}
 .m-route{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 6}
 .m-arrow{fill:var(--accent)}
 .m-dot{fill:var(--navy);stroke:var(--card);stroke-width:2}
@@ -208,7 +209,35 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     <h2>공항에서 숙소까지</h2>
     <p class="lead">제주항공은 제2터미널을 써서, 무료 셔틀로 1터미널의 난카이역까지 가야 해요. 닛폰바시역에서 내려 호텔로 가는 길로 정리했어요. 전체 약 2시간 반을 잡으세요. 터미널은 항공권이나 제주항공 앱에서 한 번 확인하세요.</p>
 
-    <h3>노선 한눈에 보기</h3>
+    <h3>지하철 노선도</h3>
+    <svg class="linemap" viewBox="0 0 340 430" role="img" aria-label="간사이공항에서 닛폰바시역까지 노선도: 셔틀, 난카이 공항급행, 덴가차야 환승, 사카이스지선">
+      <line x1="40" y1="30" x2="40" y2="82" stroke="#8a93a5" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"/>
+      <line x1="40" y1="82" x2="40" y2="190" stroke="#d3402b" stroke-width="8" stroke-linecap="round"/>
+      <line x1="40" y1="190" x2="40" y2="330" stroke="#8b5a2b" stroke-width="8" stroke-linecap="round"/>
+      <line x1="40" y1="330" x2="40" y2="392" stroke="#8a93a5" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"/>
+      <g fill="var(--card)" stroke="var(--ink)" stroke-width="3">
+        <circle cx="40" cy="30" r="8"/><circle cx="40" cy="82" r="9"/><circle cx="40" cy="190" r="11"/>
+        <circle cx="40" cy="240" r="8"/><circle cx="40" cy="285" r="8"/><circle cx="40" cy="330" r="10"/><circle cx="40" cy="392" r="9"/>
+      </g>
+      <g font-family="var(--font)" fill="var(--ink)">
+        <text x="66" y="26" font-size="15" font-weight="700">간사이공항 제2터미널</text>
+        <text x="66" y="44" font-size="12" fill="var(--muted)">무료 셔틀 7~9분 → 제1터미널(에어로플라자)</text>
+        <text x="66" y="78" font-size="15" font-weight="700">간사이공항역 KS01</text>
+        <text x="66" y="96" font-size="12" fill="var(--muted)">난카이 공항급행 (중간역 생략)</text>
+        <text x="66" y="130" font-size="12" fill="#d3402b" font-weight="700">난카이 공항선 약 35~40분 · 970엔(약 8,200원)</text>
+        <text x="66" y="186" font-size="15" font-weight="700">덴가차야 NK20 / K20</text>
+        <text x="66" y="204" font-size="12" fill="var(--muted)">여기서 지하철로 환승</text>
+        <text x="66" y="244" font-size="14">도부쓰엔마에 K19</text>
+        <text x="66" y="289" font-size="14">에비스초 K18</text>
+        <text x="66" y="326" font-size="15" font-weight="700">닛폰바시 K17 하차</text>
+        <text x="66" y="344" font-size="12" fill="#8b5a2b" font-weight="700">사카이스지선(갈색) 3정거장 · 약 6분</text>
+        <text x="66" y="388" font-size="15" font-weight="700">호텔 (도톤보리 크리스탈 엑스)</text>
+        <text x="66" y="406" font-size="12" fill="var(--muted)">도보 약 600m, 8~10분</text>
+      </g>
+      <text x="318" y="262" font-size="11" text-anchor="end" fill="var(--muted)" font-family="var(--font)">↑ 덴진바시스지6초메 방면</text>
+    </svg>
+
+    <h3>노선 요약</h3>
     <table class="sum">
       <tr><th>1. 셔틀</th><td>간사이공항 제2터미널 → 제1터미널(에어로플라자), 무료 셔틀버스 7~9분</td></tr>
       <tr><th>2. 난카이 공항선</th><td>간사이공항역(KS01) → 덴가차야역(NK20 · 지하철 환승역), 공항급행 약 35~40분, 970엔(약 8,200원)</td></tr>
