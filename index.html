@@ -427,11 +427,44 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
   <span class="wx">오사카성은 야외라 바람막이 · 신세카이 도보 많음</span>
   <div class="mapbox" data-map="day3"></div>
   <ol class="tl">
-    <li><div class="time">10:00</div><div class="card"><h3>오사카성</h3><p>9:00~18:00, 겨울이라 따뜻하게</p>
-      <a class="map" href="https://www.google.com/maps/search/?api=1&query=Osaka+Castle">지도</a></div></li>
+    <li><div class="time">10:00</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'이동 방법 보기 ▾':'이동 방법 접기 ▴'"><h3>오사카성</h3><p>9:00~18:00, 겨울이라 따뜻하게</p>
+      <span class="tags"><span class="tag">지하철 약 13분</span><span class="tag chev">이동 방법 보기 ▾</span></span></button>
+      <div class="detail" hidden>
+        <h4>숙소에서 오사카성 가는 길</h4>
+        <ul class="tipl">
+          <li><b>추천: 지하철</b> 난바역(메트로)에서 미도스지선을 타고 신사이바시역으로 가서 나가호리쓰루미료쿠치선으로 갈아탄 뒤 모리노미야역에서 내려요. 환승 1회, 약 13분, 240엔(약 2,040원)이에요</li>
+          <li>모리노미야역에서 천수각까지는 공원을 걸어서 10분 이상 더 잡으세요</li>
+          <li><b>JR 환상선</b> 킨테츠닛폰바시역에서 쓰루하시로 가서 JR 환상선으로 오사카조코엔역에 내려요. 약 15분, 310엔(약 2,630원)이고 성 북쪽 공원 입구에 가까워요</li>
+          <li><b>택시</b> 닛폰바시에서 모리노미야까지 약 15분, 약 2,565엔(약 21,750원)이에요. 3명이면 1인당 약 7,250원이에요</li>
+          <li>ICOCA를 쓰면 돼요. 시간과 요금은 검색으로 확인한 대략값이라 당일 구글맵으로 한 번 더 확인하세요</li>
+        </ul>
+        <h4>성을 본 뒤 신세카이로</h4>
+        <ul class="tipl">
+          <li>점심은 가는 길에 있는 쓰루하시(야키니쿠 코리아타운)나 덴마바시 일대에서 먹으면 동선이 편해요</li>
+          <li>오사카조코엔역이나 모리노미야역에서 JR 환상선 외선(덴노지 방면)을 타고 신이마미야역에서 내려요. 약 15분, 200엔(약 1,700원) 안팎이에요</li>
+          <li>신이마미야역에서 츠텐카쿠까지는 걸어서 약 10분 이내예요</li>
+        </ul>
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=Dotonbori+Crystal+X+Hotel+Osaka&destination=Osaka+Castle&travelmode=transit">숙소에서 길찾기</a>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Osaka+Castle">오사카성 지도</a>
+      </div></div></li>
     <li><div class="time">12:30</div><div class="card"><h3>점심</h3><p>오사카성 인근 또는 덴마바시 일대</p></div></li>
-    <li><div class="time">14:30</div><div class="card"><h3>신세카이와 츠텐카쿠</h3><p>쿠시카츠 간식, 츠텐카쿠 9:00~21:45</p>
-      <a class="map" href="https://www.google.com/maps/search/?api=1&query=Tsutenkaku+Shinsekai">지도</a></div></li>
+    <li><div class="time">14:30</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'이동 방법 보기 ▾':'이동 방법 접기 ▴'"><h3>신세카이와 츠텐카쿠</h3><p>쿠시카츠 간식, 츠텐카쿠 9:00~21:45</p>
+      <span class="tags"><span class="tag">JR 약 15분</span><span class="tag chev">이동 방법 보기 ▾</span></span></button>
+      <div class="detail" hidden>
+        <h4>오사카성에서 가는 길</h4>
+        <ul class="tipl">
+          <li><b>JR 환상선</b> 오사카조코엔역 또는 모리노미야역에서 외선(덴노지 방면)을 타고 신이마미야역에서 내려요. 약 15분, 200엔(약 1,700원) 안팎이에요</li>
+          <li>신이마미야역에서 북쪽으로 걸어서 약 10분이면 츠텐카쿠예요</li>
+          <li><b>지하철로 가려면</b> 모리노미야역에서 JR로 덴노지까지(약 10분, 180엔) 간 뒤 미도스지선으로 도부쓰엔마에역까지 가요(3분, 190엔). 신세카이 입구가 가까워요</li>
+          <li>택시는 거리가 가까워서 1,000~2,000엔대일 것 같지만 요금은 확인하지 못했어요</li>
+        </ul>
+        <h4>다음 목적지 스파월드</h4>
+        <ul class="tipl">
+          <li>츠텐카쿠에서 걸어서 몇 분 거리라 이동 수단이 필요 없어요</li>
+        </ul>
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=Osaka+Castle&destination=Tsutenkaku&travelmode=transit">오사카성에서 길찾기</a>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Tsutenkaku+Shinsekai">츠텐카쿠 지도</a>
+      </div></div></li>
     <li><div class="time">16:00</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'정보 보기 ▾':'정보 접기 ▴'"><h3>스파월드</h3><p>츠텐카쿠 바로 옆 대형 테마 온천, 약 2시간 반</p>
       <span class="tags"><span class="tag">온천</span><span class="tag chev">정보 보기 ▾</span></span></button>
       <div class="detail" hidden>
