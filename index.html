@@ -215,8 +215,12 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
   <div class="mapbox" data-map="day1"></div>
 
   <div class="route">
-    <h2>공항에서 숙소까지</h2>
-    <p class="lead">제주항공은 제2터미널을 써서, 무료 셔틀로 1터미널의 난카이역까지 가야 해요. 닛폰바시역에서 내려 호텔로 가는 길로 정리했어요. 전체 약 2시간 반을 잡으세요. 터미널은 항공권이나 제주항공 앱에서 한 번 확인하세요.</p>
+    <button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'펼치기 ▾':'접기 ▴'">
+          <h2>공항에서 숙소까지</h2>
+      <p class="lead">제주항공은 제2터미널을 써서, 무료 셔틀로 1터미널의 난카이역까지 가야 해요. 닛폰바시역에서 내려 호텔로 가는 길로 정리했어요. 전체 약 2시간 반을 잡으세요. 터미널은 항공권이나 제주항공 앱에서 한 번 확인하세요.</p>
+      <span class="tags"><span class="tag chev">펼치기 ▾</span></span>
+    </button>
+    <div class="detail" hidden>
 
     <h3>지하철 노선도</h3>
     <svg class="linemap" viewBox="0 0 340 430" role="img" aria-label="간사이공항에서 닛폰바시역까지 노선도: 셔틀, 난카이 공항급행, 덴가차야 환승, 사카이스지선">
@@ -292,6 +296,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     </ul>
     <a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=Kansai+International+Airport&destination=34.6690391,135.5117587&travelmode=transit">공항에서 호텔까지 경로 열기</a>
     <a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=Nipponbashi+Station+Osaka&destination=34.6690391,135.5117587&travelmode=walking">닛폰바시역에서 호텔까지 걷는 길</a>
+    </div>
   </div>
   <ol class="tl">
     <li><div class="time">12:05</div><div class="card"><h3>간사이공항 제2터미널 도착</h3><p>입국과 수하물 수령 후 무료 셔틀로 1터미널 난카이역으로</p><div class="tags"><span class="tag">제2터미널</span><span class="tag warn">터미널 확인</span></div></div></li>
