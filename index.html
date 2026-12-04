@@ -153,6 +153,7 @@ ol.tl > li::before{
 .route h2{margin:0 0 4px;font-size:17px}
 .route h3{font-size:14px;margin:16px 0 6px;font-weight:700}
 .route .lead{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.steps .ln{display:inline-block;color:#fff;font-size:12px;font-weight:700;border-radius:5px;padding:0 6px;line-height:1.6;white-space:nowrap}
 .steps{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:10px}
 .steps li{counter-increment:st;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15px}
 .steps li::before{content:counter(st);width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
@@ -442,13 +443,13 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
     <li><div class="time">14:30</div><div class="card"><h3>점심</h3><p>쇼핑 중간에 근처에서</p></div></li>
     <li><div class="time">15:30</div><div class="card"><h3>닛폰바시 → 우메다 이동 (지하철)</h3><p>닛폰바시역에서 우메다역까지 갈아타서 약 15분이에요</p>
       <ol class="steps">
-        <li>닛폰바시역(K17)에서 사카이스지선(갈색) 기타하마·텐진바시스지6초메 방면을 타요</li>
-        <li>사카이스지혼마치역(K15)까지 2정거장, 약 4분이에요</li>
-        <li>같은 역에서 미도스지선(빨간색, M18 혼마치)으로 갈아타요</li>
-        <li>우메다역(M16)까지 2정거장, 약 4분이에요. 요도야바시를 지나 도착해요</li>
+        <li><div><span class="ln" style="background:#8b5a2b">K17</span> 닛폰바시역에서 <span class="ln" style="background:#8b5a2b">K 사카이스지선</span>(갈색) 기타하마·텐진바시스지6초메 방면을 타요</div></li>
+        <li><div><span class="ln" style="background:#8b5a2b">K15</span> 사카이스지혼마치역까지 2정거장, 약 4분이에요</div></li>
+        <li><div>같은 역에서 <span class="ln" style="background:#e5171f">M 미도스지선</span>(빨간색, <span class="ln" style="background:#e5171f">M18</span> 혼마치역)으로 갈아타요</div></li>
+        <li><div><span class="ln" style="background:#e5171f">M17</span> 요도야바시를 지나 <span class="ln" style="background:#e5171f">M16</span> 우메다역에서 내려요. 2정거장, 약 4분이에요</div></li>
       </ol>
       <p>요금은 ¥240 안팎(약 2,030원)이에요. 구글 지도에서 확인하세요. ICOCA를 쓰면 편해요</p>
-      <div class="tags"><span class="tag">사카이스지선 → 미도스지선</span></div></div></li>
+      <div class="tags"><span class="tag">K 사카이스지선 → M 미도스지선</span></div></div></li>
     <li><div class="time">16:20</div><div class="card"><h3>점프샵·아식스 워킹 (요도바시 우메다 7층), 키디랜드</h3><p>점프샵은 11:00~21:00 영업이에요. JR 오사카역에서 걸어서 약 6분이에요. 아식스 워킹은 같은 7층(링크스 우메다)에 있고 10:00~21:00 영업, 발 3D 스캔으로 신발을 골라줘요</p>
       <a class="map" href="https://www.google.com/maps/search/?api=1&query=JUMP+SHOP+Osaka+Umeda+Yodobashi">점프샵 지도</a> <a class="map" href="https://www.google.com/maps/search/?api=1&query=asics+Walking+Yodobashi+Umeda&query_place_id=ChIJVwFJBo7mAGARWeLf6io3lZk">아식스 워킹 지도</a></div></li>
     <li><div class="time">17:10</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'펼치기 ▾':'접기 ▴'"><h3>백화점 지하 디저트 (데파치카)</h3><p>다이마루 우메다 지하 1층, 한큐·한신 본점 지하 1층</p>
@@ -467,12 +468,12 @@ footer{margin-top:28px;color:var(--muted);font-size:12px}
       <a class="map" href="https://www.google.com/maps/search/?api=1&query=Osaka+City+Central+Public+Hall">중앙공회당 지도</a></div></li>
     <li><div class="time">20:30</div><div class="card"><h3>호텔 복귀 (닛폰바시역 하차)</h3><p>우메다에서 호텔까지 약 30분이에요</p>
       <ol class="steps">
-        <li>우메다역(M16)에서 미도스지선 난바·나카모즈 방면을 타요</li>
-        <li>혼마치역(M18)까지 2정거장, 사카이스지선(갈색)으로 갈아타요</li>
-        <li>닛폰바시역(K17)에서 내려요. 사카이스지혼마치역(K15)에서 2정거장, 덴가차야 방면이에요</li>
-        <li>역에서 호텔까지 걸어서 8~10분이에요. 늦은 시간이라 큰길로 걸으세요</li>
+        <li><div><span class="ln" style="background:#e5171f">M16</span> 우메다역에서 <span class="ln" style="background:#e5171f">M 미도스지선</span>(빨간색) 난바·나카모즈 방면을 타요</div></li>
+        <li><div><span class="ln" style="background:#e5171f">M17</span> 요도야바시를 지나 <span class="ln" style="background:#e5171f">M18</span> 혼마치역에서 내려 <span class="ln" style="background:#8b5a2b">K 사카이스지선</span>(갈색)으로 갈아타요. 2정거장이에요</div></li>
+        <li><div><span class="ln" style="background:#8b5a2b">K15</span> 사카이스지혼마치역에서 덴가차야 방면을 타고 <span class="ln" style="background:#8b5a2b">K17</span> 닛폰바시역에서 내려요. 2정거장이에요. 역 표지에는 Nippombashi로 적혀 있어요</div></li>
+        <li><div>역에서 호텔까지 걸어서 8~10분이에요. 늦은 시간이라 큰길로 걸으세요</div></li>
       </ol>
-      <div class="tags"><span class="tag">K17 하차</span></div></div></li>
+      <div class="tags"><span class="tag">K17 닛폰바시 하차</span></div></div></li>
   </ol>
 </section>
 
