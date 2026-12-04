@@ -73,6 +73,8 @@ h1{font-size:24px;line-height:1.2;margin:6px 0 4px;font-weight:900;text-wrap:bal
 .fact b{display:block;font-size:10.5px;color:var(--muted);font-weight:500;margin-bottom:2px}
 .fact span{font-size:13px;font-weight:700;overflow-wrap:anywhere}
 .fact.wide{grid-column:1 / -1}
+.hbtn{display:block;margin:8px 0 2px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+.hinfo[hidden]{display:none}
 .hinfo{font-size:12px;color:var(--muted);line-height:1.7;margin:6px 0 4px}
 .tabs{
   position:sticky;top:0;z-index:5;background:var(--bg);
@@ -214,7 +216,8 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       <div class="fact"><b>가는 편 (12/16)</b><span>제주항공 7C1315<br>ICN T1 10:15 → KIX T2 12:05</span></div>
       <div class="fact"><b>오는 편 (12/19)</b><span>에어부산 BX374<br>KIX T1 18:00 → ICN T2 20:15</span></div>
       <div class="fact wide"><b>숙소 · 3박</b><span>도톤보리 크리스탈 엑스 (Doutonbori Crystal Exe)<br>트리플룸 1실 · 싱글침대 3개 · 조식 포함</span>
-        <div class="hinfo">체크인 12/16(수) 16:00~02:00<br>체크아웃 12/19(토) 10:00 이전<br>주소: Kawarayamachi 3-6-15, Chuo-ku (542-0066)<br>전화: <a href="tel:+81667762115">+81-6-6776-2115</a><br>결제 완료 475,289원 · 숙박세는 현장 결제<br>무료 취소 12/15 23:59까지(현지시간)<br>예약번호 1400831234645200 (Trip.com)</div>
+        <button type="button" class="hbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.textContent=o?'숙소 상세 보기 ▾':'숙소 상세 접기 ▴'">숙소 상세 보기 ▾</button>
+        <div class="hinfo" hidden>체크인 12/16(수) 16:00~02:00<br>체크아웃 12/19(토) 10:00 이전<br>주소: Kawarayamachi 3-6-15, Chuo-ku (542-0066)<br>전화: <a href="tel:+81667762115">+81-6-6776-2115</a><br>결제 완료 475,289원 · 숙박세는 현장 결제<br>무료 취소 12/15 23:59까지(현지시간)<br>예약번호 1400831234645200 (Trip.com)</div>
         <a class="map" href="https://www.google.com/maps/search/?api=1&query=Dotonbori+Crystal+Exe+Hotel+Osaka">지도에서 보기</a>
 </div>
     </div>
