@@ -73,6 +73,7 @@ h1{font-size:24px;line-height:1.2;margin:6px 0 4px;font-weight:900;text-wrap:bal
 .fact b{display:block;font-size:10.5px;color:var(--muted);font-weight:500;margin-bottom:2px}
 .fact span{font-size:13px;font-weight:700;overflow-wrap:anywhere}
 .fact.wide{grid-column:1 / -1}
+.hinfo{font-size:12px;color:var(--muted);line-height:1.7;margin:6px 0 4px}
 .tabs{
   position:sticky;top:0;z-index:5;background:var(--bg);
   border-bottom:1px solid var(--line);padding:10px 0;
@@ -212,8 +213,10 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     <div class="facts">
       <div class="fact"><b>가는 편 (12/16)</b><span>제주항공 7C1315<br>ICN T1 10:15 → KIX T2 12:05</span></div>
       <div class="fact"><b>오는 편 (12/19)</b><span>에어부산 BX374<br>KIX T1 18:00 → ICN T2 20:15</span></div>
-      <div class="fact wide"><b>숙소</b><span>도톤보리 크리스탈 엑스 호텔 (Kawarayamachi 3-6-15)</span><br>
-        <a class="map" href="https://www.google.com/maps/search/?api=1&query=Dotonbori+Crystal+Exe+Hotel+Osaka">지도에서 보기</a></div>
+      <div class="fact wide"><b>숙소 · 3박</b><span>도톤보리 크리스탈 엑스 (Doutonbori Crystal Exe)<br>트리플룸 1실 · 싱글침대 3개 · 조식 포함</span>
+        <div class="hinfo">체크인 12/16(수) 16:00~02:00<br>체크아웃 12/19(토) 10:00 이전<br>주소: Kawarayamachi 3-6-15, Chuo-ku (542-0066)<br>전화: <a href="tel:+81667762115">+81-6-6776-2115</a><br>결제 완료 475,289원 · 숙박세는 현장 결제<br>무료 취소 12/15 23:59까지(현지시간)<br>예약번호 1400831234645200 (Trip.com)</div>
+        <a class="map" href="https://www.google.com/maps/search/?api=1&query=Dotonbori+Crystal+Exe+Hotel+Osaka">지도에서 보기</a>
+</div>
     </div>
   </div>
 </header>
@@ -325,7 +328,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
   <ol class="tl">
     <li><div class="time">12:05</div><div class="card"><h3>간사이공항 제2터미널 도착</h3><p>입국과 수하물 수령 후 무료 셔틀로 1터미널 난카이역으로</p><div class="tags"><span class="tag">제2터미널</span><span class="tag warn">터미널 확인</span></div></div></li>
     <li><div class="time">14:00</div><div class="card"><h3>공항급행 → 지하철로 닛폰바시역</h3><p>난카이 공항급행 간사이공항 → 덴가차야(NK05), 사카이스지선(갈색) 환승 → 닛폰바시(K17), 호텔까지 도보 8~10분</p><div class="tags"><span class="tag">난카이 공항선</span><span class="tag">메트로 사카이스지선</span></div></div></li>
-    <li><div class="time">15:30</div><div class="card"><h3>호텔에 짐 맡기기</h3><p>체크인 전일 수 있어요</p></div></li>
+    <li><div class="time">15:30</div><div class="card"><h3>호텔 도착, 짐 맡기기</h3><p>체크인은 16:00부터라 15:30에 도착하면 프런트에 짐을 맡기세요(미리 확인). 16:00 이후 입실 가능, 바우처와 여권 3명분 준비</p><div class="tags"><span class="tag">체크인 16:00</span></div></div></li>
     <li><div class="time">15:45</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'음식점 보기 ▾':'음식점 접기 ▴'"><h3>늦은 점심</h3><p>도톤보리에서 타코야키, 오코노미야키</p>
       <span class="tags"><span class="tag chev">음식점 보기 ▾</span></span></button>
       <div class="detail" hidden>
@@ -571,7 +574,8 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
   </div>
   <ol class="tl">
     <li><div class="time">08:30</div><div class="card"><h3>조식과 짐 정리</h3><p>귀국편은 에어부산이라 위탁수하물 한도를 에어부산 기준으로 확인하고, 피규어 박스 부피 주의</p></div></li>
-    <li><div class="time">09:30</div><div class="card"><h3>도톤보리와 난바에서 마지막 쇼핑</h3><p>돈키호테, 드럭스토어에서 선물</p></div></li>
+    <li><div class="time">09:30</div><div class="card"><h3>체크아웃, 짐 맡기기</h3><p>체크아웃은 10:00 이전이에요. 숙박세 현장 결제가 있으면 이때 확인하고, 짐은 프런트에 맡겨요</p><div class="tags"><span class="tag warn">10:00 이전</span></div></div></li>
+    <li><div class="time">10:00</div><div class="card"><h3>도톤보리와 난바에서 마지막 쇼핑</h3><p>돈키호테, 드럭스토어에서 선물</p></div></li>
     <li><div class="time">11:00</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'펼치기 ▾':'접기 ▴'"><h3>몽벨 난바 시티점 (난바 시티 남관 지하 1층)</h3><p>11:00~21:00 영업, 난바역 바로 옆</p>
       <span class="tags"><span class="tag">텍스 리펀드 지하 2층</span><span class="tag chev">펼치기 ▾</span></span></button>
       <div class="detail" hidden>
@@ -804,7 +808,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
   <ul class="check">
     <li><label for="c1"><input type="checkbox" id="c1" data-k="c1"><span>애니메이트 별관 영업시간과 12/17 이벤트</span></label></li>
     <li><label for="c2"><input type="checkbox" id="c2" data-k="c2"><span>귀국편(에어부산) 위탁수하물 한도 안에 들어오는지, 추가가 필요한지</span></label></li>
-    <li><label for="c3"><input type="checkbox" id="c3" data-k="c3"><span>호텔 체크인 시간과 짐 보관 가능 여부</span></label></li>
+    <li><label for="c3"><input type="checkbox" id="c3" data-k="c3"><span>호텔에 짐 보관 가능 여부 문의(체크인 16:00, 체크아웃 10:00 이전, 숙박세 현장 결제 금액 확인)</span></label></li>
     <li><label for="c4"><input type="checkbox" id="c4" data-k="c4"><span>난카이 공항선 승차권과 12/19 난바 출발 시간</span></label></li>
     <li><label for="c8"><input type="checkbox" id="c8" data-k="c8"><span>12/16 제1터미널에서 ICOCA 1인 1장 사기(2,000엔), 12/19 출국 전 반납하기</span></label></li>
     <li><label for="c6"><input type="checkbox" id="c6" data-k="c6"><span>출발 일주일 전 날씨 예보 확인, 목도리와 접이식 우산 챙기기</span></label></li>
