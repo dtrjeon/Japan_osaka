@@ -1045,6 +1045,16 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         if(x.u){var l=document.createElement('a');l.className='map';l.href=x.u;l.textContent='지도';li.appendChild(l);}
         ul.appendChild(li);
       });
+      var bar=document.createElement('div');bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px';
+      areas.forEach(function(k){
+        var l=document.createElement('a');l.className='map';l.href='#food';l.textContent='맛집 탭에서 '+(AN[k]||k)+' 전체 보기';
+        l.addEventListener('click',function(e){e.preventDefault();
+          document.getElementById('tab-food').click();
+          var c=document.querySelector('#achips .chip[data-a="'+k+'"]'); if(c) c.click();
+          window.scrollTo(0,0);});
+        bar.appendChild(l);
+      });
+      if(areas.length) box.appendChild(bar);
       d.appendChild(sm);d.appendChild(ul);box.appendChild(d);
     });
     /* 여러 식사 카드 후보에 겹쳐 나오는 가게는 하트 표시 */
