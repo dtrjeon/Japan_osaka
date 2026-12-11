@@ -167,6 +167,7 @@ ol.tl > li::before{
 .mbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .mbar select{flex:1;min-width:130px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px}
 .leafmap{height:340px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0;background:#e8e4dc}
+.klabel{display:none;background:rgba(255,255,255,.9);border:0;box-shadow:none;font-size:11px;font-weight:700;padding:1px 4px;color:#111}.showlbl .klabel{display:block}
 .mapmsg{padding:20px;font-size:12px;color:var(--muted)}
 .nearout .ni{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
 .nearout .nh{font-size:12px;color:var(--muted);margin:6px 0}
@@ -1131,14 +1132,14 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       var f=filtered();cnt.textContent=f.length+'곳 표시 중';
       if(map&&layer){layer.clearLayers();f.forEach(function(x){
         var mk=L.circleMarker([x.lat,x.lng],{radius:x.i?8:6,color:'#fff',weight:1.5,fillColor:AC[x.a]||'#444',fillOpacity:.9});
-        mk.bindPopup(function(){return popup(x);});mk.addTo(layer);});}
+        mk.bindPopup(function(){return popup(x);});mk.bindTooltip(x.n.replace(/\s*\(.*$/,''),{permanent:true,direction:'right',offset:[6,0],className:'klabel'});mk.addTo(layer);});}
       renderList(f);
     }
     function build(){
       box.innerHTML='';
       map=L.map(box).setView([34.6685,135.5015],16);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-      layer=L.layerGroup().addTo(map);draw();
+      layer=L.layerGroup().addTo(map);function zc(){box.classList.toggle('showlbl',map.getZoom()>=17);}map.on('zoomend',zc);zc();draw();
       if(mePos)setMe();
       setTimeout(function(){map.invalidateSize();},200);
     }
