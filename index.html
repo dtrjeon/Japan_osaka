@@ -1080,12 +1080,35 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       if(areas.length) box.appendChild(bar);
       d.appendChild(sm);d.appendChild(ul);box.appendChild(d);
     });
-    /* 여러 식사 카드 후보에 겹쳐 나오는 가게는 하트 표시 */
-    var cnt={}, bs=[].slice.call(document.querySelectorAll('.auto li > b'));
-    bs.forEach(function(b){var n=b.textContent;cnt[n]=(cnt[n]||0)+1;});
-    bs.forEach(function(b){if(cnt[b.textContent]>1){b.insertAdjacentText('afterbegin','\u2764\uFE0F ');}});
+    /* 여러 식사 카드에 겹쳐 나오는 가게는 하트 표시 (자동 목록과 직접 적은 추천 모두, 가게 고유번호 기준) */
+    function key(h){return (h||'').replace(/&hl=ko/,'');}
+    var SEL='a[href*="google.com/maps/search"]';
+    var rp={}; rcs.forEach(function(c){var m=c.querySelector('a.map');if(m)rp[key(m.getAttribute('href'))]=1;});
+    var seen={}, cardsOf=[];
+    document.querySelectorAll('.card').forEach(function(card){
+      if(card.parentNode.closest&&card.parentNode.closest('.auto')) return;
+      var ids={};
+      card.querySelectorAll(SEL).forEach(function(a){var q=key(a.getAttribute('href'));if(q&&rp[q])ids[q]=1;});
+      cardsOf.push({card:card,ids:ids});
+      Object.keys(ids).forEach(function(q){seen[q]=(seen[q]||0)+1;});
+    });
+    var H='❤️ ';
+    document.querySelectorAll('.auto li > b').forEach(function(b){
+      var a=b.parentNode.querySelector(SEL),q=a?key(a.getAttribute('href')):'';
+      if(q&&seen[q]>1) b.insertAdjacentText('afterbegin',H);
+    });
+    cardsOf.forEach(function(o){
+      var manual={};
+      o.card.querySelectorAll(SEL).forEach(function(a){
+        if(a.closest('.auto')) return;
+        var q=key(a.getAttribute('href')); if(q&&rp[q]) manual[q]=1;
+      });
+      var dup=Object.keys(manual).some(function(q){return seen[q]>1;});
+      var h=o.card.querySelector('h3');
+      if(dup&&h&&h.textContent.indexOf('❤')<0) h.insertAdjacentText('afterbegin',H);
+    });
     document.querySelectorAll('.auto summary').forEach(function(sm){
-      if(sm.parentNode.querySelector('li b').parentNode&&[].some.call(sm.parentNode.querySelectorAll('li > b'),function(b){return cnt[b.textContent.replace(/^\u2764\uFE0F /,'')]>1||b.textContent.indexOf('\u2764')===0;})) sm.textContent+=' · \u2764\uFE0F=다른 식사 카드에도 나오는 곳';
+      if([].some.call(sm.parentNode.querySelectorAll('li > b'),function(b){return b.textContent.indexOf('❤')===0;})) sm.textContent+=' · ❤️=다른 식사 카드에도 나오는 곳';
     });
   })();
 
