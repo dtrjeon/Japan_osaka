@@ -164,6 +164,9 @@ ol.tl > li::before{
 .steps b{display:block;font-weight:700}
 .steps span{display:block;font-size:11px;color:var(--muted)}
 .route .sum th{width:96px}
+.auto{margin-top:8px}
+.auto summary{cursor:pointer;font-size:12px;font-weight:700;color:#1d4ed8}
+.auto .tipl{margin-top:6px}
 .tipl{margin:6px 0 0;padding-left:18px;font-size:12px;display:grid;gap:4px}
 /* svg map */
 .m-grid{stroke:var(--line);stroke-width:1}
@@ -345,6 +348,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
           <li><b>보테쥬 도톤보리 플래그십</b> <span class="tag" style="margin-left:4px">오코노미야키, 타코야키</span><br>늦은 밤까지 열고, 직원이 구워 줘서 직접 굽지 않아도 돼요<br><a class="map" href="https://www.google.com/maps/search/?api=1&query=BOTEJYU%20Flagship%20Store%20Dotonbori&query_place_id=ChIJ__-PgBTnAGAR72aBQjOag-Y">지도</a></li>
           <li><b>타코야키 와나카 도톤보리</b> <span class="tag" style="margin-left:4px">타코야키</span><br>소스를 고를 수 있는 간식용이에요. 가게 뒤에 작은 자리가 있어요<br><a class="map" href="https://www.google.com/maps/search/?api=1&query=Takoyaki%20Wanaka%20Dotonbori&query_place_id=ChIJza-i6hHnAGAR07AQeEhDkh0">지도</a></li>
         </ul>
+        <div class="auto" data-areas="dt,na" data-cats="오코노미야키,타코야키"></div>
         <h4>고를 때 참고</h4>
         <ul class="tipl">
           <li>12/16은 수요일이에요. 오코노미야키 산페이는 저녁에만 열고, 도톤보리 테라스는 수요일 휴무라서 점심 후보에서 뺐어요</li>
@@ -461,7 +465,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       <p><b>스루가야 오타로드점</b><br>닛폰바시 3-8-18 히라타빌딩 2·3층 · 10:00~21:00<br>★3.9(771건). 2층 장난감·피규어·프라모델·보드게임, 3층 애니 굿즈·인형·CD예요. 본관과 재고가 달라요<br><a class="map" href="https://www.google.com/maps/search/?api=1&query=SURUGA-YA%20Ota-Road%20Nipponbashi&query_place_id=ChIJe0ootmnnAGARPJgwdNjDAEY">지도</a></p>
       <p class="sub">영업시간과 평점은 구글 지도 기준이고, 층별 설명은 오사카 굿즈샵 가이드 페이지와 후기를 참고했어요. 방문 전에 확인하세요</p>
       </div></div></li>
-    <li><div class="time">14:30</div><div class="card"><h3>점심</h3><p>쇼핑 중간에 근처에서</p></div></li>
+    <li><div class="time">14:30</div><div class="card"><h3>점심</h3><p>쇼핑 중간에 근처에서</p><div class="auto" data-areas="nb,na,sh" data-cats=""></div></div></li>
     <li><div class="time">15:30</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'이동 방법 보기 ▾':'이동 방법 접기 ▴'"><h3>닛폰바시 → 우메다 이동 (지하철)</h3><p>닛폰바시역에서 우메다역까지 갈아타서 약 15분이에요</p>
       <span class="tags"><span class="tag">K 사카이스지선 → M 미도스지선</span><span class="tag chev">이동 방법 보기 ▾</span></span></button>
       <div class="detail" hidden>
@@ -494,7 +498,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
           <li><b>따님 눈높이 팁</b><br>디저트는 포장해서 숙소에서 먹기 좋고, 매장마다 영업시간이 다르니 방문 직전에 구글 지도에서 확인하세요</li>
         </ul>
       </div></div></li>
-    <li><div class="time">18:30</div><div class="card"><h3>우메다에서 저녁</h3><p>맛집 탭에서 "우메다" 지역으로 골라보세요. 추가 추천 12곳이 있어요</p></div></li>
+    <li><div class="time">18:30</div><div class="card"><h3>우메다에서 저녁</h3><p>맛집 탭에 등록된 우메다 맛집이 아래에 자동으로 나와요</p><div class="auto" data-areas="um" data-cats=""></div></div></li>
     <li><div class="time">19:50</div><div class="card"><h3>나카노시마 빛의 르네상스</h3><p>우메다에서 지하철이나 걸어서 요도야바시 쪽으로 이동해요. 중앙공회당 프로젝션 매핑은 17:30~21:20에 12분 간격이고, 빛의 마켓은 16:00~22:00, 무료예요</p>
       <div class="tags"><span class="tag">12/11~12/25</span></div>
       <a class="map" href="https://www.google.com/maps/search/?api=1&query=Osaka+City+Central+Public+Hall">중앙공회당 지도</a></div></li>
@@ -537,7 +541,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         <a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=Dotonbori+Crystal+X+Hotel+Osaka&destination=Osaka+Castle&travelmode=transit">숙소에서 길찾기</a>
         <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Osaka+Castle">오사카성 지도</a>
       </div></div></li>
-    <li><div class="time">12:30</div><div class="card"><h3>점심</h3><p>오사카성 인근 또는 덴마바시 일대</p></div></li>
+    <li><div class="time">12:30</div><div class="card"><h3>점심</h3><p>오사카성 인근 또는 덴마바시 일대</p><div class="auto" data-areas="et" data-cats=""></div></div></li>
     <li><div class="time">14:30</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'이동 방법 보기 ▾':'이동 방법 접기 ▴'"><h3>신세카이와 츠텐카쿠</h3><p>쿠시카츠 간식, 츠텐카쿠 9:00~21:45</p>
       <span class="tags"><span class="tag">JR 약 15분</span><span class="tag chev">이동 방법 보기 ▾</span></span></button>
       <div class="detail" hidden>
@@ -585,7 +589,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Spa%20World%203-4-24%20Ebisuhigashi%20Naniwa%20Ward%20Osaka">지도에서 보기</a>
         <a class="btn" href="tel:+81666310001">전화하기 (+81 6-6631-0001)</a>
       </div></div></li>
-    <li><div class="time">19:00</div><div class="card"><h3>마지막 밤 저녁</h3><p>야키니쿠, 샤브샤브 등 원하는 메뉴</p></div></li>
+    <li><div class="time">19:00</div><div class="card"><h3>마지막 밤 저녁</h3><p>야키니쿠, 샤브샤브 등 원하는 메뉴</p><div class="auto" data-areas="" data-cats="야키니쿠,샤브샤브"></div></div></li>
   </ol>
 </section>
 
@@ -612,7 +616,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         </ul>
         <a class="map" href="https://www.google.com/maps/search/?api=1&query=MontBell+Namba+City&query_place_id=ChIJ17As9GvnAGARGZ0DDVwVWMQ">지도</a>
       </div></div></li>
-    <li><div class="time">12:00</div><div class="card"><h3>점심</h3></div></li>
+    <li><div class="time">12:00</div><div class="card"><h3>점심</h3><div class="auto" data-areas="dt,na,nb" data-cats=""></div></div></li>
     <li><div class="time">13:00</div><div class="card"><h3>호텔에서 짐 찾고 난카이 난바역으로</h3><p>호텔에서 난바역까지 걸어서 15~20분 예상, 늦어도 14:00에는 난바에서 출발</p>
       <div class="tags"><span class="tag">마지노선 14:00</span></div></div></li>
     <li><div class="time">15:00</div><div class="card"><h3>간사이공항 제1터미널 도착, 체크인</h3><p>ICOCA 반납은 보안검색 전에 1층 JR 티켓 오피스에서 해요. 난카이역에서 걸어서 체크인 구역까지 약 10분, 4층 국제선 출발층. 귀국편은 제1터미널이라 셔틀이 필요 없어요</p><div class="tags"><span class="tag">제1터미널</span></div></div></li>
@@ -1006,6 +1010,42 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     });
   });
 })();
+
+  /* 일정 속 식사 카드: 맛집 탭 목록에서 자동으로 후보를 채워요 */
+  (function(){
+    var rcs=[].slice.call(document.querySelectorAll('#flist .rc:not(.closed)'));
+    var AN={um:'우메다·나카노시마',na:'난바',dt:'도톤보리·소에몬초',nb:'닛폰바시·구로몬',sh:'센니치마에·호젠지',ss:'신사이바시',et:'기타·위치 미확인'};
+    function pid(h){var m=/query_place_id=([^&"]+)/.exec(h||'');return m?m[1]:'';}
+    document.querySelectorAll('.auto').forEach(function(box){
+      var areas=(box.getAttribute('data-areas')||'').split(',').filter(Boolean), cats=(box.getAttribute('data-cats')||'').split(',').filter(Boolean);
+      var host=box.closest('.card'), have={};
+      host.querySelectorAll('a[href*="query_place_id="]').forEach(function(a){have[pid(a.getAttribute('href'))]=1;});
+      var items=rcs.filter(function(c){
+        var a=c.getAttribute('data-area'), k=c.getAttribute('data-cat'), m=c.querySelector('a.map');
+        if(areas.length&&areas.indexOf(a)<0) return false;
+        if(cats.length&&cats.indexOf(k)<0) return false;
+        return !(m&&have[pid(m.getAttribute('href'))]);
+      }).map(function(c){
+        var h=c.querySelector('h4').cloneNode(true); h.querySelectorAll('.tag').forEach(function(t){t.remove();});
+        var r=parseFloat((c.querySelector('.rate')||{textContent:''}).textContent.replace('★',''))||0;
+        var m=c.querySelector('a.map');
+        return {n:h.textContent.trim(),r:r,k:c.getAttribute('data-cat'),a:AN[c.getAttribute('data-area')]||'',i:!!c.querySelector('.tag.insta'),u:m?m.getAttribute('href'):''};
+      }).sort(function(x,y){return y.r-x.r;});
+      if(!items.length){box.remove();return;}
+      var d=document.createElement('details'),sm=document.createElement('summary'),ul=document.createElement('ul');
+      sm.textContent='맛집 탭 후보 '+items.length+'곳 (목록과 자동 연동)'; ul.className='tipl food';
+      items.forEach(function(x){
+        var li=document.createElement('li'),b=document.createElement('b');b.textContent=x.n;li.appendChild(b);
+        var t=document.createElement('span');t.className='tag';t.style.marginLeft='4px';t.textContent=x.k;li.appendChild(t);
+        if(x.i){var g=document.createElement('span');g.className='tag insta';g.textContent='인스타 추천';li.appendChild(g);}
+        li.appendChild(document.createElement('br'));
+        li.appendChild(document.createTextNode((x.r?'★'+x.r.toFixed(1)+' · ':'')+x.a+' '));
+        if(x.u){var l=document.createElement('a');l.className='map';l.href=x.u;l.textContent='지도';li.appendChild(l);}
+        ul.appendChild(li);
+      });
+      d.appendChild(sm);d.appendChild(ul);box.appendChild(d);
+    });
+  })();
 
   (function(){
     var q=document.getElementById('fsearch'), chips=document.getElementById('fchips'), list=document.getElementById('flist'), cnt=document.getElementById('fcount');
