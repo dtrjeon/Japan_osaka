@@ -974,10 +974,10 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
 
 <section class="panel" id="budget" role="tabpanel" aria-labelledby="tab-budget" hidden>
   <h2 style="margin-top:0">예산 편성</h2>
-  <p class="sub">성인 3명 · 3박 4일 · 금액이나 항목을 눌러 바로 고치고, ✕로 행을 지워요. 이 폰에만 저장돼요.</p>
+  <p class="sub">성인 3명 · 3박 4일 · 금액이나 항목을 눌러 바로 고치고, ✕로 행을 지워요. 이 폰에 저장되고, 버튼으로 구글 시트(예산 탭)에 올리거나 다른 기기에서 불러와요.</p>
   <div id="bsum" class="bsum"></div>
   <div id="blist"></div>
-  <div class="mbar"><button type="button" class="btn" id="badd">＋ 항목 추가</button><button type="button" class="btn" id="bfx">💱 환율</button><button type="button" class="btn" id="breset">기본값으로</button></div>
+  <div class="mbar"><button type="button" class="btn" id="badd">＋ 항목 추가</button><button type="button" class="btn" id="bfx">💱 환율</button><button type="button" class="btn" id="bup">📤 시트 저장</button><button type="button" class="btn" id="bdown">📥 시트에서 불러오기</button><button type="button" class="btn" id="breset">기본값으로</button></div>
   <p class="sub" id="bfxt"></p>
   <details class="vhelp"><summary>ⓘ 안내</summary><p class="sub">엔화 항목은 환율로 원화로 바꿔 합쳐요. 환율은 인터넷이 될 때 💱를 누르면 갱신돼요. 현지 지출은 추정값이라 영수증 탭의 실제 금액과 비교해 고쳐 쓰세요.</p></details>
 </section>
@@ -1184,6 +1184,20 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     document.getElementById('bfx').addEventListener('click',function(){var b=this;b.textContent='가져오는 중…';
       fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(j){var k=j.rates.KRW,y=j.rates.JPY;if(!k||!y)throw 0;
         try{localStorage.setItem('osaka-fx2',JSON.stringify({JPY:k/y,USD:k,t:Date.now()}));}catch(e){}ft.textContent='💱 100엔 = '+(Math.round(k/y*1000)/10)+'원으로 갱신했어요';paintSum();}).catch(function(){ft.textContent='환율을 못 가져왔어요. 저장된 값으로 계산해요.';}).then(function(){b.textContent='💱 환율';});});
+    function bcall(body){var url=window.__osakaSyncUrl,pw=null;try{pw=localStorage.getItem('osaka-pass');}catch(e){}
+      if(!url)return Promise.reject('주소 없음');if(!pw){pw=prompt('가족 공유 암호를 입력하세요');if(!pw)return Promise.reject('취소');try{localStorage.setItem('osaka-pass',pw);}catch(e){}}
+      body.pass=pw;return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(j){
+        if(j.error==='pass'){try{localStorage.setItem('osaka-pass','');}catch(e){}throw '암호가 달라요';}if(j.error)throw j.error==='bad'?'서버가 새 버전이 아니에요(Code.gs 다시 배포)':j.error;return j;});}
+    document.getElementById('bup').addEventListener('click',function(){var b=this,r=rate();
+      if(!confirm('지금 예산 '+rows.length+'개 행을 구글 시트 "예산" 탭에 올려요. 시트의 기존 예산은 덮어써요.'))return;
+      b.textContent='올리는 중…';
+      bcall({action:'budgetsave',rows:rows.map(function(x){return {id:x.id,cat:x.cat,name:x.name,amt:+x.amt||0,cur:x.cur,won:Math.round((+x.amt||0)*(x.cur==='JPY'?r:1))};})})
+        .then(function(j){alert('시트에 '+j.saved+'개 행을 저장했어요');}).catch(function(e){alert('저장 실패: '+e);}).then(function(){b.textContent='📤 시트 저장';});});
+    document.getElementById('bdown').addEventListener('click',function(){var b=this;b.textContent='불러오는 중…';
+      bcall({action:'budgetget'}).then(function(j){
+        if(!j.rows.length){alert('시트에 저장된 예산이 없어요');return;}
+        if(!confirm('시트의 예산 '+j.rows.length+'개 행으로 이 폰의 예산을 바꿔요. 이 폰에서 고친 내용은 사라져요.'))return;
+        rows=j.rows;save();build();}).catch(function(e){alert('불러오기 실패: '+e);}).then(function(){b.textContent='📥 시트에서 불러오기';});});
     build();
   })();
 

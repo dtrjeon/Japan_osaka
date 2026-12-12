@@ -78,6 +78,26 @@ function doPost(e) {
       if (mrow) { msh.getRange(mrow, 1, 1, 4).setValues([mdata]); return out_({ ok: true, updated: true }); }
       msh.appendRow(mdata); return out_({ ok: true, updated: false });
     }
+    if (b.action === 'budgetsave') {
+      var br = b.rows;
+      if (!br || !br.length || br.length > 200) return out_({ error: 'bad' });
+      var bss = SpreadsheetApp.getActiveSpreadsheet(), bsh = bss.getSheetByName('예산');
+      if (!bsh) bsh = bss.insertSheet('예산');
+      bsh.clear();
+      var bd = [['id', '분류', '항목', '금액', '통화', '한화', '저장시각']], bnow = new Date();
+      for (var bi = 0; bi < br.length; bi++) {
+        var x = br[bi];
+        bd.push([String(x.id || '').slice(0, 20), String(x.cat || '').slice(0, 20), String(x.name || '').slice(0, 80),
+          typeof x.amt === 'number' ? x.amt : 0, x.cur === 'KRW' ? 'KRW' : 'JPY', typeof x.won === 'number' ? x.won : '', bnow]);
+      }
+      bsh.getRange(1, 1, bd.length, 7).setValues(bd);
+      return out_({ ok: true, saved: br.length });
+    }
+    if (b.action === 'budgetget') {
+      var gsh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('예산'), grows = [];
+      if (gsh) { var gv = gsh.getDataRange().getValues(); for (var gi = 1; gi < gv.length; gi++) grows.push({ id: String(gv[gi][0]), cat: String(gv[gi][1]), name: String(gv[gi][2]), amt: Number(gv[gi][3]) || 0, cur: String(gv[gi][4]) === 'KRW' ? 'KRW' : 'JPY' }); }
+      return out_({ ok: true, rows: grows });
+    }
     if (b.action === 'rdel') {
       var dsh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('영수증');
       if (!dsh || !b.ids || !b.ids.length) return out_({ ok: true, removed: 0 });
