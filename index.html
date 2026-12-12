@@ -1213,29 +1213,50 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     c.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();go();}});
   });
 
-  /* 일정 카드에 내 링크 붙이기 (이 폰에만 저장돼요) */
+  /* 일정 카드에 링크 붙이기: SYNC_URL이 있으면 가족 모두와 공유(구글 시트), 없으면 이 폰에만 저장 */
   (function(){
+    var SYNC_URL='';  /* Code.gs 배포 주소(/exec)를 여기에 넣으면 폰끼리 링크가 연동돼요 */
     var st=null;try{st=window.localStorage;st.getItem('x');}catch(e){st=null;}
-    var data={};try{data=JSON.parse((st&&st.getItem('osaka-mylinks'))||'{}')||{};}catch(e){data={};}
-    function save(){try{if(st)st.setItem('osaka-mylinks',JSON.stringify(data));}catch(e){}}
+    function lget(k){try{return st?st.getItem(k):null;}catch(e){return null;}}
+    function lset(k,v){try{if(st)st.setItem(k,v);}catch(e){}}
+    var data={};try{data=JSON.parse(lget(SYNC_URL?'osaka-links-sync':'osaka-mylinks')||'{}')||{};}catch(e){data={};}
+    Object.keys(data).forEach(function(k){data[k]=data[k].map(function(x){return typeof x==='string'?{u:x,id:'l'+Math.random().toString(36).slice(2,8)}:x;});});
+    var renders=[];
+    function save(){lset(SYNC_URL?'osaka-links-sync':'osaka-mylinks',JSON.stringify(data));}
     function lab(u){try{var h=new URL(u).hostname.replace(/^www\./,'');if(h.indexOf('instagram.com')>=0)return ['ig','▶ 인스타'];if(h.indexOf('youtube.com')>=0||h==='youtu.be')return ['','▶ 유튜브'];if(h.indexOf('naver')>=0)return ['','🔗 네이버'];return ['','🔗 '+h];}catch(e){return ['','🔗 링크'];}}
+    function pass(force){var p=force?null:lget('osaka-pass');if(!p){p=prompt('가족 공유 암호를 입력하세요');if(p)lset('osaka-pass',p);}return p;}
+    function call(body,retry){
+      var p=pass(retry);if(!p)return Promise.reject(new Error('nopass'));body.pass=p;
+      return fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(j){
+        if(j.error==='pass'&&!retry){lset('osaka-pass','');return call(body,true);}
+        if(j.error)throw new Error(j.error);return j;});
+    }
+    function pull(){
+      if(!SYNC_URL)return;var p=lget('osaka-pass');if(!p)return;
+      fetch(SYNC_URL+'?pass='+encodeURIComponent(p)).then(function(r){return r.json();}).then(function(j){
+        if(j.error==='pass'){lset('osaka-pass','');return;}
+        var d={};(j.links||[]).forEach(function(x){(d[x.key]=d[x.key]||[]).push({u:x.url,id:x.id});});
+        data=d;save();renders.forEach(function(f){f();});
+      }).catch(function(){});
+    }
     ['day1','day2','day3','day4'].forEach(function(d){
-      var cards=document.querySelectorAll('#'+d+' .card');
-      [].forEach.call(cards,function(card){
+      [].forEach.call(document.querySelectorAll('#'+d+' .card'),function(card){
         if(card.parentNode.closest&&card.parentNode.closest('.card')) return;
         var h=card.querySelector('h3'),t=card.parentNode.querySelector('.time');
         var key=d+'|'+(t?t.textContent.trim():'')+'|'+(h?h.textContent.trim().slice(0,30):'');
         var box=document.createElement('div');box.className='myl';card.appendChild(box);
         var fixed=(card.getAttribute('data-href')||'').split(/\s+/).filter(Boolean);
+        function mk(u,id){var l=lab(u),a=document.createElement('a');a.className='lk '+l[0];a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l[1];
+          if(id){var x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','링크 지우기');
+            x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(!confirm('이 링크를 지울까요?'))return;
+              var arr=data[key]||[],i=arr.findIndex(function(z){return z.id===id;});if(i>=0)arr.splice(i,1);if(!arr.length)delete data[key];save();render();
+              if(SYNC_URL)call({action:'del',id:id}).catch(function(){alert('공유 서버에 반영하지 못했어요. 인터넷을 확인하세요');pull();});});
+            a.appendChild(x);}
+          return a;}
         function render(){
           box.innerHTML='';
-          fixed.forEach(function(u){var l=lab(u),a=document.createElement('a');a.className='lk '+l[0];a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l[1];box.appendChild(a);});
-          (data[key]||[]).forEach(function(u,i){
-            var l=lab(u),a=document.createElement('a');a.className='lk '+l[0];a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l[1];
-            var x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','링크 지우기');
-            x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(!confirm('이 링크를 지울까요?'))return;data[key].splice(i,1);if(!data[key].length)delete data[key];save();render();});
-            a.appendChild(x);box.appendChild(a);
-          });
+          fixed.forEach(function(u){box.appendChild(mk(u,null));});
+          (data[key]||[]).forEach(function(z){box.appendChild(mk(z.u,z.id));});
           var add=document.createElement('button');add.type='button';add.className='add';add.textContent='＋ 링크 추가';
           add.addEventListener('click',function(e){
             e.stopPropagation();add.remove();
@@ -1245,14 +1266,19 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
             f.addEventListener('submit',function(ev){ev.preventDefault();var v=inp.value.trim();
               if(!/^https?:\/\//i.test(v)){inp.setCustomValidity('http로 시작하는 링크를 넣어 주세요');inp.reportValidity();inp.setCustomValidity('');return;}
               v=v.replace(/[?&](bqrl|igsh|igshid|utm_[a-z]+)=[^&]*/g,'').replace(/\?$/,'');
-              (data[key]=data[key]||[]).push(v);save();render();});
+              var item={u:v,id:'l'+Math.random().toString(36).slice(2,8)};
+              if(!SYNC_URL){(data[key]=data[key]||[]).push(item);save();render();return;}
+              ok.disabled=true;ok.textContent='저장 중';
+              call({action:'add',key:key,url:v}).then(function(j){item.id=j.id;(data[key]=data[key]||[]).push(item);save();render();})
+                .catch(function(){alert('공유 서버에 저장하지 못했어요. 인터넷과 암호를 확인하세요');ok.disabled=false;ok.textContent='저장';});});
           });
           box.appendChild(add);
           var hint=card.querySelector('.igrow .igl');if(hint){var n=box.querySelectorAll('.lk').length;hint.textContent=n>1?'▶ 링크가 '+n+'개예요. 아래 버튼을 눌러 보세요':'▶ 카드를 누르면 인스타 영상이 열려요';}
         }
-        render();
+        renders.push(render);render();
       });
     });
+    if(SYNC_URL){if(!lget('osaka-pass')&&pass()){}pull();document.addEventListener('visibilitychange',function(){if(!document.hidden)pull();});}
   })();
 
   /* 지도 탭 + 내 주변 맛집 */
