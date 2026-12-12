@@ -178,6 +178,13 @@ ol.tl > li::before{
 .steps span{display:block;font-size:11px;color:var(--muted)}
 .route .sum th{width:96px}
 .linkcard{cursor:pointer}.linkcard:active{opacity:.85}.igrow{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}.igl{display:inline-block;padding:6px 10px;border-radius:999px;background:#fde7f1;color:#be185d;font-size:12px;font-weight:700;text-decoration:none;border:1px solid #f9a8d4}
+.myl{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.myl .lk{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;background:#eef2ff;color:#1d4ed8;border:1px solid #c7d2fe;font-size:12px;font-weight:700;text-decoration:none}
+.myl .lk.ig{background:#fde7f1;color:#be185d;border-color:#f9a8d4}
+.myl .lk .x{border:0;background:none;color:inherit;font-size:13px;padding:0 0 0 2px;cursor:pointer}
+.myl .add{padding:5px 9px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:12px;cursor:pointer}
+.myl form{display:flex;gap:6px;width:100%}.myl input{flex:1;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--card);color:inherit}
+.myl form button{padding:7px 10px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-size:12px;cursor:pointer}
 .mbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .mbar select{flex:1;min-width:130px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px}
 .leafmap{height:340px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0;background:#e8e4dc}
@@ -1202,6 +1209,45 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     c.addEventListener('click',function(e){if(e.target.closest('a,button,summary,input,label'))return;go();});
     c.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();go();}});
   });
+
+  /* 일정 카드에 내 링크 붙이기 (이 폰에만 저장돼요) */
+  (function(){
+    var st=null;try{st=window.localStorage;st.getItem('x');}catch(e){st=null;}
+    var data={};try{data=JSON.parse((st&&st.getItem('osaka-mylinks'))||'{}')||{};}catch(e){data={};}
+    function save(){try{if(st)st.setItem('osaka-mylinks',JSON.stringify(data));}catch(e){}}
+    function lab(u){try{var h=new URL(u).hostname.replace(/^www\./,'');if(h.indexOf('instagram.com')>=0)return ['ig','▶ 인스타'];if(h.indexOf('youtube.com')>=0||h==='youtu.be')return ['','▶ 유튜브'];if(h.indexOf('naver')>=0)return ['','🔗 네이버'];return ['','🔗 '+h];}catch(e){return ['','🔗 링크'];}}
+    ['day1','day2','day3','day4'].forEach(function(d){
+      var cards=document.querySelectorAll('#'+d+' .card');
+      [].forEach.call(cards,function(card){
+        if(card.parentNode.closest&&card.parentNode.closest('.card')) return;
+        var h=card.querySelector('h3'),t=card.parentNode.querySelector('.time');
+        var key=d+'|'+(t?t.textContent.trim():'')+'|'+(h?h.textContent.trim().slice(0,30):'');
+        var box=document.createElement('div');box.className='myl';card.appendChild(box);
+        function render(){
+          box.innerHTML='';
+          (data[key]||[]).forEach(function(u,i){
+            var l=lab(u),a=document.createElement('a');a.className='lk '+l[0];a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l[1];
+            var x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','링크 지우기');
+            x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(!confirm('이 링크를 지울까요?'))return;data[key].splice(i,1);if(!data[key].length)delete data[key];save();render();});
+            a.appendChild(x);box.appendChild(a);
+          });
+          var add=document.createElement('button');add.type='button';add.className='add';add.textContent='＋ 링크 추가';
+          add.addEventListener('click',function(e){
+            e.stopPropagation();add.remove();
+            var f=document.createElement('form'),inp=document.createElement('input'),ok=document.createElement('button');
+            inp.type='url';inp.placeholder='인스타·유튜브 등 링크를 붙여 넣으세요';inp.setAttribute('aria-label','링크');ok.type='submit';ok.textContent='저장';
+            f.appendChild(inp);f.appendChild(ok);box.appendChild(f);inp.focus();
+            f.addEventListener('submit',function(ev){ev.preventDefault();var v=inp.value.trim();
+              if(!/^https?:\/\//i.test(v)){inp.setCustomValidity('http로 시작하는 링크를 넣어 주세요');inp.reportValidity();inp.setCustomValidity('');return;}
+              v=v.replace(/[?&](bqrl|igsh|igshid|utm_[a-z]+)=[^&]*/g,'').replace(/\?$/,'');
+              (data[key]=data[key]||[]).push(v);save();render();});
+          });
+          box.appendChild(add);
+        }
+        render();
+      });
+    });
+  })();
 
   /* 지도 탭 + 내 주변 맛집 */
   (function(){
