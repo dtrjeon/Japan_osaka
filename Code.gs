@@ -50,6 +50,22 @@ function doPost(e) {
       try { return out_(ocr_(String(b.image || ''))); }
       catch (x) { return out_({ error: 'exc', detail: String(x && x.message || x).slice(0, 200) }); }
     }
+    if (b.action === 'receipts') {
+      var rs = b.rows;
+      if (!rs || !rs.length || rs.length > 300) return out_({ error: 'bad' });
+      var ss = SpreadsheetApp.getActiveSpreadsheet(), rsh = ss.getSheetByName('영수증');
+      if (!rsh) { rsh = ss.insertSheet('영수증'); rsh.appendRow(['id', '날짜', '가게', '구입항목', '수량', '엔화', '한화', '저장시각']); }
+      var rv = rsh.getDataRange().getValues(), pos = {};
+      for (var k = 1; k < rv.length; k++) pos[String(rv[k][0])] = k + 1;
+      var add = 0, upd = 0, now = new Date();
+      for (var n = 0; n < rs.length; n++) {
+        var r = rs[n], row = [String(r.id).slice(0, 20), String(r.date || '').slice(0, 10), String(r.store || '').slice(0, 60),
+          String(r.items || '').slice(0, 120), r.qty == null || r.qty === '' ? '' : r.qty, typeof r.yen === 'number' ? r.yen : '', typeof r.won === 'number' ? r.won : '', now];
+        if (pos[row[0]]) { rsh.getRange(pos[row[0]], 1, 1, 8).setValues([row]); upd++; }
+        else { rsh.appendRow(row); add++; }
+      }
+      return out_({ ok: true, added: add, updated: upd });
+    }
     return out_({ error: 'bad' });
   } finally { lock.releaseLock(); }
 }
