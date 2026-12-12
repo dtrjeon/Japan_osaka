@@ -95,7 +95,14 @@ body.compact .facts{margin-top:8px}
   position:sticky;top:0;z-index:5;background:var(--bg);
   border-bottom:1px solid var(--line);padding:10px 0;
 }
-.tabs .wrap{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.trow{position:relative;max-width:640px;margin:0 auto}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 16px;max-width:none;margin:0}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tabs .tab{flex:0 0 auto;min-width:64px;padding:7px 8px}
+.tarr{position:absolute;top:0;bottom:0;width:34px;border:0;padding:0;font-size:24px;font-weight:800;color:var(--accent);cursor:pointer;z-index:2}
+.tarr[hidden]{display:none}
+.tarr.r{right:0;background:linear-gradient(to left,var(--bg) 55%,transparent);text-align:right;padding-right:6px}
+.tarr.l{left:0;background:linear-gradient(to right,var(--bg) 55%,transparent);text-align:left;padding-left:6px}
 .tab{
   font:inherit;font-size:12px;font-weight:700;text-align:center;line-height:1.25;
   padding:7px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);
@@ -290,6 +297,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
 </header>
 
 <div class="tabs">
+ <div class="trow"><button type="button" class="tarr l" id="tabl" aria-label="이전 탭" hidden>‹</button><button type="button" class="tarr r" id="tabr" aria-label="다음 탭">›</button>
   <div class="wrap" role="tablist" aria-label="요일별 일정">
     <button class="tab" role="tab" id="tab-day1" aria-controls="day1" aria-selected="true" data-day="day1">12/16<small>수</small></button>
     <button class="tab" role="tab" id="tab-day2" aria-controls="day2" aria-selected="false" data-day="day2" tabindex="-1">12/17<small>목</small></button>
@@ -301,6 +309,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     <button class="tab" role="tab" id="tab-vault" aria-controls="vault" aria-selected="false" data-day="vault" tabindex="-1">보관함<small>영수증</small></button>
     <button class="tab" role="tab" id="tab-todo" aria-controls="todo" aria-selected="false" data-day="todo" tabindex="-1">준비<small>확인</small></button>
   </div>
+ </div>
 </div>
 
 <main class="wrap">
@@ -1111,6 +1120,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
       if (on && focus) t.focus();
     });
+    tabs.forEach(function(t){if(t.getAttribute('aria-selected')==='true'){var w=t.parentNode,l=t.offsetLeft-(w.clientWidth-t.offsetWidth)/2;w.scrollTo?w.scrollTo({left:Math.max(0,l)}):(w.scrollLeft=l);}});
     var cp=(id!=='day1');document.body.classList.toggle('compact',cp);
     var mf=document.getElementById('minifacts');if(mf){mf.hidden=!cp;if(!cp){document.body.classList.remove('hopen');mf.setAttribute('aria-expanded','false');}}
     if (id === 'rmap' && window.__mapInit) window.__mapInit();
@@ -1130,6 +1140,11 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       if (n){ e.preventDefault(); show(n.getAttribute('data-day'), true); }
     });
   });
+  (function(){var w=document.querySelector('.tabs .wrap'),L=document.getElementById('tabl'),R=document.getElementById('tabr');
+    function upd(){L.hidden=w.scrollLeft<8;R.hidden=w.scrollLeft+w.clientWidth>=w.scrollWidth-8;}
+    w.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);setTimeout(upd,60);setTimeout(upd,400);
+    L.addEventListener('click',function(){w.scrollBy({left:-w.clientWidth*0.7,behavior:'smooth'});});
+    R.addEventListener('click',function(){w.scrollBy({left:w.clientWidth*0.7,behavior:'smooth'});});})();
   window.addEventListener('hashchange', function(){ show(location.hash.replace('#','')); });
   show(location.hash.replace('#','') || 'day1');
 
