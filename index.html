@@ -205,7 +205,7 @@ ol.tl > li::before{
 .medit[hidden]{display:none}
 .mbox{background:var(--card);border-radius:14px;padding:14px;width:100%;max-width:560px;margin-top:20px}
 .mbox input,.mbox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px}
-.mbox textarea{min-height:240px;resize:vertical;line-height:1.5}
+.mbox textarea{min-height:240px;resize:vertical;line-height:1.5;overflow:hidden}
 .vbox{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 12px 10px;margin:12px 0}
 .vbox>summary{font-weight:800;font-size:16px;padding:13px 0 6px;cursor:pointer;list-style:none}
 .vbox>summary::-webkit-details-marker,.vhelp>summary::-webkit-details-marker{display:none}
@@ -1388,7 +1388,9 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     document.getElementById('docclose').addEventListener('click',function(){view.hidden=true;vi.removeAttribute('src');vi.hidden=false;document.getElementById('doctxt').hidden=true;});
     /* 메모 쓰기·고치기: 여러 줄을 그대로 입력할 수 있는 입력창 */
     var ed=document.getElementById('memoed'),en=document.getElementById('medname'),et=document.getElementById('medtext'),editing=null,curm=null;
-    function openEd(rec){editing=rec||null;en.value=rec?rec.name:'';et.value=rec?rec.text:'';ed.hidden=false;setTimeout(function(){(rec?et:en).focus();},50);}
+    function fit(){et.style.height='auto';et.style.height=Math.max(240,et.scrollHeight+6)+'px';}
+    et.addEventListener('input',fit);
+    function openEd(rec){editing=rec||null;en.value=rec?rec.name:'';et.value=rec?rec.text:'';ed.hidden=false;fit();setTimeout(function(){(rec?et:en).focus();},50);}
     document.getElementById('medcancel').addEventListener('click',function(){ed.hidden=true;editing=null;});
     document.getElementById('medsave').addEventListener('click',function(){
       var nm=en.value.trim(),t=et.value;if(!nm){alert('메모 이름을 적어 주세요');en.focus();return;}if(!t.trim()){alert('내용을 적어 주세요');et.focus();return;}
