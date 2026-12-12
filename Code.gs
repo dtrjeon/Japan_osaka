@@ -16,6 +16,15 @@ function sh_() {
   if (!s) { s = ss.insertSheet(SHEET); s.appendRow(['id', 'key', 'url', 'added']); }
   return s;
 }
+// 메모 전용 긴 암호(스크립트 속성 MEMO_PASS). 10번 틀리면 15분 잠금
+function mp_(b) {
+  var mp = PropertiesService.getScriptProperties().getProperty('MEMO_PASS');
+  if (!mp) return 'nomp';
+  var c = CacheService.getScriptCache(), f = parseInt(c.get('mfail') || '0', 10);
+  if (f >= 10) return 'locked';
+  if (String(b.mpass || '') !== mp) { c.put('mfail', String(f + 1), 900); return 'mpass'; }
+  return '';
+}
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -49,6 +58,14 @@ function doPost(e) {
     if (b.action === 'ocr') {
       try { return out_(ocr_(String(b.image || ''))); }
       catch (x) { return out_({ error: 'exc', detail: String(x && x.message || x).slice(0, 200) }); }
+    }
+    if (b.action === 'memo' || b.action === 'memolist') {
+      var mpe = mp_(b); if (mpe) return out_({ error: mpe });
+    }
+    if (b.action === 'memolist') {
+      var lsh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('메모'), lrows = [];
+      if (lsh) { var lv = lsh.getDataRange().getValues(); for (var li = lv.length - 1; li >= 1 && lrows.length < 100; li--) lrows.push({ id: String(lv[li][0]), name: String(lv[li][1]), text: String(lv[li][2]), t: lv[li][3] ? new Date(lv[li][3]).getTime() : 0 }); }
+      return out_({ ok: true, memos: lrows });
     }
     if (b.action === 'memo') {
       var mname = String(b.name || '').slice(0, 60), mtext = String(b.text || '').slice(0, 20000), mid = String(b.id || '').slice(0, 30);
