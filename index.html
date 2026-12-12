@@ -207,6 +207,13 @@ ol.tl > li::before{
 .mbox input,.mbox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px}
 .mbox textarea{min-height:240px;resize:vertical;line-height:1.5;overflow:hidden}
 .btn[hidden]{display:none!important}.cloudlist{margin:6px 0}.cloudlist button{display:block;width:100%;text-align:left;margin:4px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;font-size:14px;color:var(--ink);cursor:pointer}.cloudlist small{color:var(--muted);margin-left:6px}
+.bcat{font-weight:800;margin:16px 0 6px;font-size:15px;display:flex;justify-content:space-between}
+.brow{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px;margin:6px 0;display:grid;grid-template-columns:1fr auto;gap:6px}
+.brow input,.brow select{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fff;min-width:0;width:100%;box-sizing:border-box}
+.brow .r2{grid-column:1/-1;display:grid;grid-template-columns:1fr 84px;gap:6px}
+.brow .x{border:0;background:none;font-size:20px;color:#b33;padding:0 6px}
+.bsum{border:2px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;background:var(--card);line-height:1.8}
+.bsum b{font-size:18px}
 .vbox{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 12px 10px;margin:12px 0}
 .vbox>summary{font-weight:800;font-size:16px;padding:13px 0 6px;cursor:pointer;list-style:none}
 .vbox>summary::-webkit-details-marker,.vhelp>summary::-webkit-details-marker{display:none}
@@ -313,6 +320,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     <button class="tab" role="tab" id="tab-food" aria-controls="food" aria-selected="false" data-day="food" tabindex="-1">맛집<small>리스트</small></button>
     <button class="tab" role="tab" id="tab-rmap" aria-controls="rmap" aria-selected="false" data-day="rmap" tabindex="-1">지도<small>내 주변</small></button>
     <button class="tab" role="tab" id="tab-vault" aria-controls="vault" aria-selected="false" data-day="vault" tabindex="-1">보관함<small>영수증</small></button>
+    <button class="tab" role="tab" id="tab-budget" aria-controls="budget" aria-selected="false" data-day="budget" tabindex="-1">예산<small>편성</small></button>
     <button class="tab" role="tab" id="tab-todo" aria-controls="todo" aria-selected="false" data-day="todo" tabindex="-1">준비<small>확인</small></button>
   </div>
  </div>
@@ -964,6 +972,16 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
   </details>
 </section>
 
+<section class="panel" id="budget" role="tabpanel" aria-labelledby="tab-budget" hidden>
+  <h2 style="margin-top:0">예산 편성</h2>
+  <p class="sub">성인 3명 · 3박 4일 · 금액이나 항목을 눌러 바로 고치고, ✕로 행을 지워요. 이 폰에만 저장돼요.</p>
+  <div id="bsum" class="bsum"></div>
+  <div id="blist"></div>
+  <div class="mbar"><button type="button" class="btn" id="badd">＋ 항목 추가</button><button type="button" class="btn" id="bfx">💱 환율</button><button type="button" class="btn" id="breset">기본값으로</button></div>
+  <p class="sub" id="bfxt"></p>
+  <details class="vhelp"><summary>ⓘ 안내</summary><p class="sub">엔화 항목은 환율로 원화로 바꿔 합쳐요. 환율은 인터넷이 될 때 💱를 누르면 갱신돼요. 현지 지출은 추정값이라 영수증 탭의 실제 금액과 비교해 고쳐 쓰세요.</p></details>
+</section>
+
 <section class="panel" id="todo" role="tabpanel" aria-labelledby="tab-todo" hidden>
   <h2 style="margin-top:0">출발 전 확인할 것</h2>
   <ul class="check">
@@ -1118,6 +1136,56 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     var cfg = MAPS[box.getAttribute('data-map')];
     if (cfg) drawMap(box, cfg);
   });
+
+  /* 예산 */
+  (function(){
+    var K='osaka-budget',CATS=['항공·숙박','교통','입장·체험','식비','쇼핑','기타'];
+    var DEF=[['항공·숙박','항공권 3명 (수하물 포함)',965190,'KRW'],['항공·숙박','호텔 3박 (결제 완료)',475289,'KRW'],
+    ['항공·숙박','숙박세 (현장, 3명×3박)',1800,'JPY'],['기타','eSIM·데이터',30000,'KRW'],['기타','한국 내 공항 이동',100000,'KRW'],
+    ['교통','12/16 공항→호텔 (공항급행+ICOCA)',3000,'JPY'],['교통','12/17 닛폰바시↔우메다',1500,'JPY'],['교통','12/18 오사카성·신세카이',1900,'JPY'],
+    ['교통','12/19 난바→공항 (+ICOCA 수수료)',3600,'JPY'],['교통','잔돈 교통',1000,'JPY'],
+    ['입장·체험','스페이스 그라투스 페어 2장',7600,'JPY'],['입장·체험','오사카성 천수각 (추정)',3600,'JPY'],['입장·체험','츠텐카쿠 (추정)',2700,'JPY'],['입장·체험','스파월드 3명',6000,'JPY'],
+    ['식비','12/16 점심·간식·저녁',13500,'JPY'],['식비','12/17 조식·점심·디저트·저녁',19800,'JPY'],['식비','12/18 조식·점심·간식·저녁',20300,'JPY'],['식비','12/19 조식·점심·공항',7800,'JPY'],['식비','카페·음료',3000,'JPY'],
+    ['쇼핑','피규어 (따님)',50000,'JPY'],['쇼핑','아식스·몽벨',30000,'JPY'],['쇼핑','선물·드럭스토어',20000,'JPY'],['기타','예비비',10000,'JPY']];
+    var rows=null;
+    function seed(){return DEF.map(function(d,i){return {id:'b'+i,cat:d[0],name:d[1],amt:d[2],cur:d[3]};});}
+    try{rows=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}
+    if(!Array.isArray(rows))rows=seed();
+    function save(){try{localStorage.setItem(K,JSON.stringify(rows));}catch(e){}}
+    var list=document.getElementById('blist'),sum=document.getElementById('bsum'),ft=document.getElementById('bfxt');
+    function rate(){var c=null;try{c=JSON.parse(localStorage.getItem('osaka-fx2')||'null');}catch(e){}return c&&c.JPY?c.JPY:8.48;}
+    function w(n){return Math.round(n).toLocaleString('ko-KR');}
+    function totals(){var y=0,k=0;rows.forEach(function(r){var a=+r.amt||0;if(r.cur==='JPY')y+=a;else k+=a;});return {y:y,k:k,all:k+y*rate()};}
+    function paintSum(){var t=totals(),r=rate();
+      var cat={};rows.forEach(function(x){var a=(+x.amt||0)*(x.cur==='JPY'?r:1);cat[x.cat]=(cat[x.cat]||0)+a;});
+      sum.innerHTML='총 예산 <b>약 '+w(t.all)+'원</b><br>1인당 약 '+w(t.all/3)+'원<br>엔화 '+w(t.y)+'엔 · 원화 '+w(t.k)+'원 (100엔='+(Math.round(r*1000)/10)+'원)<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">'+
+        CATS.concat(Object.keys(cat).filter(function(c){return CATS.indexOf(c)<0;})).filter(function(c){return cat[c];}).map(function(c){return c+' '+w(cat[c])+'원';}).join(' · ');
+      document.querySelectorAll('.bcat span:last-child').forEach(function(e){e.textContent=w(cat[e.getAttribute('data-c')]||0)+'원';});}
+    function build(){list.innerHTML='';
+      var cs=CATS.slice();rows.forEach(function(r){if(cs.indexOf(r.cat)<0)cs.push(r.cat);});
+      cs.forEach(function(c){var rs=rows.filter(function(r){return r.cat===c;});if(!rs.length)return;
+        var h=document.createElement('div');h.className='bcat';h.innerHTML='<span></span><span data-c=""></span>';h.firstChild.textContent=c;h.lastChild.setAttribute('data-c',c);list.appendChild(h);
+        rs.forEach(function(r){var d=document.createElement('div');d.className='brow';
+          var n=document.createElement('input');n.value=r.name;n.setAttribute('aria-label','항목');n.addEventListener('input',function(){r.name=n.value;save();});
+          var x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','행 삭제');
+          x.addEventListener('click',function(){if(confirm('"'+(r.name||'항목')+'" 행을 지울까요?')){rows=rows.filter(function(q){return q!==r;});save();build();}});
+          var r2=document.createElement('div');r2.className='r2';
+          var a=document.createElement('input');a.type='text';a.inputMode='numeric';a.value=r.amt?Number(r.amt).toLocaleString('en-US'):'';a.setAttribute('aria-label','금액');
+          a.addEventListener('input',function(){var v=a.value.replace(/[^0-9]/g,'');r.amt=v?+v:0;save();paintSum();});
+          a.addEventListener('blur',function(){a.value=r.amt?Number(r.amt).toLocaleString('en-US'):'';});
+          var u=document.createElement('select');[['JPY','엔'],['KRW','원']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if(r.cur===o[0])op.selected=true;u.appendChild(op);});
+          u.addEventListener('change',function(){r.cur=u.value;save();paintSum();});
+          r2.appendChild(a);r2.appendChild(u);d.appendChild(n);d.appendChild(x);d.appendChild(r2);list.appendChild(d);});});
+      paintSum();}
+    document.getElementById('badd').addEventListener('click',function(){var c=prompt('분류 번호: 1 항공·숙박 2 교통 3 입장·체험 4 식비 5 쇼핑 6 기타','4');if(c===null)return;var cat=CATS[(parseInt(c,10)||4)-1]||'기타';
+      rows.push({id:'b'+Date.now(),cat:cat,name:'새 항목',amt:0,cur:'JPY'});save();build();var ins=list.querySelectorAll('.brow input[aria-label="항목"]');
+      var last=null;rows.forEach(function(r,i){});var all=Array.prototype.slice.call(ins);var tgt=all.filter(function(e){return e.value==='새 항목';}).pop();if(tgt){tgt.focus();tgt.select();}});
+    document.getElementById('breset').addEventListener('click',function(){if(confirm('모든 항목을 처음 편성값으로 되돌릴까요? 고친 내용이 사라져요.')){rows=seed();save();build();}});
+    document.getElementById('bfx').addEventListener('click',function(){var b=this;b.textContent='가져오는 중…';
+      fetch('https://open.er-api.com/v6/latest/USD').then(function(r){return r.json();}).then(function(j){var k=j.rates.KRW,y=j.rates.JPY;if(!k||!y)throw 0;
+        try{localStorage.setItem('osaka-fx2',JSON.stringify({JPY:k/y,USD:k,t:Date.now()}));}catch(e){}ft.textContent='💱 100엔 = '+(Math.round(k/y*1000)/10)+'원으로 갱신했어요';paintSum();}).catch(function(){ft.textContent='환율을 못 가져왔어요. 저장된 값으로 계산해요.';}).then(function(){b.textContent='💱 환율';});});
+    build();
+  })();
 
   /* 탭 */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
