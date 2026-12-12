@@ -199,7 +199,10 @@ ol.tl > li::before{
 .dc img{width:100%;height:110px;object-fit:cover;display:block;cursor:pointer}
 .dc .nm{font-size:11px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dc .dx{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.dc.tx{display:flex;align-items:center;justify-content:center;height:110px;font-size:28px;cursor:pointer}
+.doctxt{white-space:pre-wrap;text-align:left;font:inherit;font-size:15px;line-height:1.6;padding:10px;border:1px solid var(--line);border-radius:10px;margin:10px 0;word-break:break-all}
 .docview{position:fixed;inset:0;z-index:100;background:#fff;overflow:auto;padding:12px;text-align:center}
+.docview img[hidden]{display:none}
 .docview img{max-width:100%;height:auto;margin:10px auto;display:block}
 .mbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .mbar select{flex:1;min-width:130px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px}
@@ -269,7 +272,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       <div class="fact"><b>오는 편 (12/19)</b><span>에어부산 BX374<br>KIX T1 18:00 → ICN T2 20:15</span></div>
       <div class="fact wide"><b>숙소 · 3박</b><span>도톤보리 크리스탈 엑스 (Doutonbori Crystal Exe)<br>트리플룸 1실 · 싱글침대 3개 · 조식 포함</span>
         <button type="button" class="hbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.textContent=o?'숙소 상세 보기 ▾':'숙소 상세 접기 ▴'">숙소 상세 보기 ▾</button>
-        <div class="hinfo" hidden>체크인 12/16(수) 16:00~02:00<br>체크아웃 12/19(토) 10:00 이전<br>주소: Kawarayamachi 3-6-15, Chuo-ku (542-0066)<br>전화: <a href="tel:+81667762115">+81-6-6776-2115</a><br>결제 완료 475,289원 · 숙박세는 현장 결제<br>무료 취소 12/15 23:59까지(현지시간)<br>예약번호 1400831234645200 (Trip.com)</div>
+        <div class="hinfo" hidden>체크인 12/16(수) 16:00~02:00<br>체크아웃 12/19(토) 10:00 이전<br>주소: Kawarayamachi 3-6-15, Chuo-ku (542-0066)<br>전화: <a href="tel:+81667762115">+81-6-6776-2115</a><br>결제 완료 475,289원 · 숙박세는 현장 결제<br>무료 취소 12/15 23:59까지(현지시간)<br>예약번호는 보관함 탭의 내 서류에서 확인하세요</div>
         <a class="map" href="https://www.google.com/maps/search/?api=1&query=Dotonbori+Crystal+Exe+Hotel+Osaka&hl=ko">지도에서 보기</a>
 </div>
     </div>
@@ -911,9 +914,9 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
 <section class="panel" id="vault" role="tabpanel" aria-labelledby="tab-vault" hidden>
   <h2 style="margin-top:0">내 서류 (이 폰에만 저장)</h2>
   <p class="sub">비짓재팬웹 QR 같은 캡처를 넣어 두면 오프라인에서도 크게 볼 수 있어요. 서버·구글 시트·GitHub로는 보내지 않고 이 폰 브라우저에만 저장돼요. 원본은 사진첩에도 남겨 두세요.</p>
-  <div class="mbar"><label class="btn" style="cursor:pointer">＋ 이미지 추가<input type="file" id="docin" accept="image/*" multiple hidden></label></div>
+  <div class="mbar"><label class="btn" style="cursor:pointer">＋ 이미지 추가<input type="file" id="docin" accept="image/*" multiple hidden></label><button type="button" id="docmemo" class="btn">＋ 메모 추가</button></div>
   <div id="docgrid" class="docgrid"></div>
-  <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><div id="doccap" class="sub"></div></div>
+  <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><pre id="doctxt" class="doctxt" hidden></pre><div class="mbar" id="docact" hidden><button type="button" id="doccopy" class="btn">복사</button></div><div id="doccap" class="sub"></div></div>
   <h2>오사카여행 사진첩 (이 폰에만 저장)</h2>
   <p class="sub">앱에서 바로 찍거나 사진을 골라 담아요. 이름은 "오사카여행_날짜시간.jpg"로 붙고, 용량을 줄여 저장해요. 폰 사진첩에도 남기려면 사진을 눌러 "폰에 저장"을 누르세요.</p>
   <div class="mbar">
@@ -1330,16 +1333,24 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         urls.forEach(function(u){URL.revokeObjectURL(u);});urls=[];grid.innerHTML='';
         if(!list.length){var e=document.createElement('div');e.className='sub';e.textContent='아직 저장한 서류가 없어요';grid.appendChild(e);return;}
         list.forEach(function(d){
-          var u=URL.createObjectURL(d.blob);urls.push(u);
-          var c=document.createElement('div'),im=document.createElement('img'),n=document.createElement('div'),x=document.createElement('button');
-          c.className='dc';im.src=u;im.alt=d.name;n.className='nm';n.textContent=d.name;x.type='button';x.className='dx';x.textContent='✕';x.setAttribute('aria-label','서류 지우기');
-          im.addEventListener('click',function(){vi.src=u;vc.textContent=d.name;view.hidden=false;});
+          var u=d.blob?URL.createObjectURL(d.blob):'';if(u)urls.push(u);
+          var c=document.createElement('div'),im=d.blob?document.createElement('div'):document.createElement('div'),n=document.createElement('div'),x=document.createElement('button');
+          c.className='dc';n.className='nm';n.textContent=d.name;x.type='button';x.className='dx';x.textContent='✕';x.setAttribute('aria-label','서류 지우기');
+          if(d.blob){im=document.createElement('img');im.src=u;im.alt=d.name;}else{c.className='dc';im.className='tx';im.textContent='📝';im.style.cssText='display:flex;align-items:center;justify-content:center;height:110px;font-size:30px;cursor:pointer';}
+          im.addEventListener('click',function(){var t=document.getElementById('doctxt'),ac=document.getElementById('docact');
+            if(d.blob){vi.src=u;vi.hidden=false;t.hidden=true;ac.hidden=true;}else{vi.hidden=true;vi.removeAttribute('src');t.textContent=d.text;t.hidden=false;ac.hidden=false;}
+            vc.textContent=d.name;view.hidden=false;});
           x.addEventListener('click',function(){if(!confirm('"'+d.name+'" 서류를 이 폰에서 지울까요?'))return;tx('readwrite',function(o){return o.delete(d.id);}).then(render);});
           c.appendChild(im);c.appendChild(n);c.appendChild(x);grid.appendChild(c);
         });
       }).catch(function(){grid.textContent='서류를 불러오지 못했어요';});
     }
-    document.getElementById('docclose').addEventListener('click',function(){view.hidden=true;vi.removeAttribute('src');});
+    document.getElementById('docclose').addEventListener('click',function(){view.hidden=true;vi.removeAttribute('src');vi.hidden=false;document.getElementById('doctxt').hidden=true;});
+    document.getElementById('docmemo').addEventListener('click',function(){
+      var nm=prompt('메모 이름 (예: 숙소 예약번호)');if(!nm)return;var tx=prompt('내용을 붙여 넣으세요');if(!tx)return;
+      tx2(nm,tx);});
+    function tx2(nm,t){tx('readwrite',function(o){return o.add({name:nm.slice(0,30),text:t.slice(0,2000),t:Date.now()});}).then(render).catch(function(){alert('저장하지 못했어요');});}
+    document.getElementById('doccopy').addEventListener('click',function(){var t=document.getElementById('doctxt').textContent;try{navigator.clipboard.writeText(t).then(function(){alert('복사했어요');});}catch(e){}});
     inp.addEventListener('change',function(){
       var fs=[].slice.call(inp.files);if(!fs.length)return;
       var chain=Promise.resolve();
