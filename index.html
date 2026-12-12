@@ -173,7 +173,7 @@ ol.tl > li::before{
 .mbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .mbar select{flex:1;min-width:130px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px}
 .leafmap{height:340px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0;background:#e8e4dc}
-.klabel{display:none;background:rgba(255,255,255,.9);border:0;box-shadow:none;font-size:11px;font-weight:700;padding:1px 4px;color:#111}.showlbl .klabel{display:block}
+.hlabel{display:block!important;background:#fff7d6;border:1px solid #e0b100;color:#7a5b00}.klabel{display:none;background:rgba(255,255,255,.9);border:0;box-shadow:none;font-size:11px;font-weight:700;padding:1px 4px;color:#111}.showlbl .klabel{display:block}
 .mapmsg{padding:20px;font-size:12px;color:var(--muted)}
 .nearout .ni{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
 .nearout .nh{font-size:12px;color:var(--muted);margin:6px 0}
@@ -1197,7 +1197,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     var catSel=document.getElementById('mapcat'),areaSel=document.getElementById('maparea'),box=document.getElementById('leafmap'),cnt=document.getElementById('mapcount'),list=document.getElementById('maplist');
     if(!catSel||!box) return;
     var cats={};shops.forEach(function(x){cats[x.k]=1;});Object.keys(cats).sort().forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;catSel.appendChild(o);});
-    var map=null,layer=null,me=null,mePos=null;
+    var HOTEL=[34.6690391,135.5117587];var map=null,layer=null,me=null,mePos=null;
     function dist(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
     function fmt(m){return m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(1)+'km';}
     function filtered(){var k=catSel.value,a=areaSel.value;return shops.filter(function(x){return (!k||x.k===k)&&(!a||x.a===a);});}
@@ -1216,6 +1216,12 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       var hd=document.createElement('div');hd.className='nh';
       hd.textContent=items.length&&items[0].d>5000?'가장 가까운 맛집도 '+fmt(items[0].d)+' 떨어져 있어요. 오사카에서 다시 눌러 보세요':'내 주변 가까운 맛집 '+items.length+'곳 (거리는 대략이에요)';
       list.appendChild(hd);
+      var hh=document.createElement('div');hh.className='ni';var hd2=dist(mePos[0],mePos[1],HOTEL[0],HOTEL[1]);
+      var hb=document.createElement('b');hb.textContent='🏨 숙소';hh.appendChild(hb);hh.appendChild(document.createElement('br'));
+      var hs=document.createElement('span');hs.className='nd';hs.textContent=fmt(hd2)+' · 걸어서 '+Math.max(1,Math.round(hd2*1.3/80))+'분';hh.appendChild(hs);
+      var hm2=document.createElement('div');hm2.className='nm';var ha=link('숙소로 길찾기','https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=34.6690391,135.5117587&hl=ko');ha.className='map';hm2.appendChild(ha);hh.appendChild(hm2);
+      hh.addEventListener('click',function(e){if(e.target.tagName==='A')return;if(map){map.setView(HOTEL,18);box.scrollIntoView({block:'center'});}});
+      list.appendChild(hh);
       items.forEach(function(it){
         var x=it.x,d=document.createElement('div');d.className='ni';
         var b=document.createElement('b');b.textContent=x.n;d.appendChild(b);d.appendChild(document.createTextNode(' '+x.k+' '+x.r));d.appendChild(document.createElement('br'));
@@ -1238,6 +1244,10 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       box.innerHTML='';
       map=L.map(box).setView([34.6685,135.5015],16);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+      var hi=L.divIcon({className:'',html:'<div style="font-size:26px;line-height:26px;text-align:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))">🏨</div>',iconSize:[26,26],iconAnchor:[13,13]});
+      var hm=L.marker(HOTEL,{icon:hi,zIndexOffset:1000,title:'숙소'}).addTo(map);
+      hm.bindTooltip('숙소',{permanent:true,direction:'top',offset:[0,-12],className:'klabel hlabel'});
+      hm.bindPopup(function(){var d=document.createElement('div');var b=document.createElement('b');b.textContent='🏨 숙소 (도톤보리 크리스탈 엑스 호텔)';d.appendChild(b);d.appendChild(document.createElement('br'));d.appendChild(link('구글 지도','https://www.google.com/maps/search/?api=1&query=34.6690391,135.5117587&hl=ko'));d.appendChild(link('숙소로 길찾기','https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=34.6690391,135.5117587&hl=ko','10px'));return d;});
       layer=L.layerGroup().addTo(map);function zc(){box.classList.toggle('showlbl',map.getZoom()>=17);}map.on('zoomend',zc);zc();draw();
       if(mePos)setMe();
       setTimeout(function(){map.invalidateSize();},200);
