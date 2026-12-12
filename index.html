@@ -956,7 +956,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     <summary>📁 내 서류 <small>이 폰에만 저장</small></summary>
     <div class="mbar"><label class="btn" style="cursor:pointer">＋ 이미지<input type="file" id="docin" accept="image/*" multiple hidden></label><button type="button" id="docmemo" class="btn">＋ 메모</button></div>
     <div id="docgrid" class="docgrid"></div>
-    <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><pre id="doctxt" class="doctxt" hidden></pre><div class="mbar" id="docact" hidden><button type="button" id="docedit" class="btn">✏️ 수정</button><button type="button" id="doccopy" class="btn">복사</button></div><div id="doccap" class="sub"></div></div>
+    <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><pre id="doctxt" class="doctxt" hidden></pre><div class="mbar" id="docact" hidden><button type="button" id="docedit" class="btn">✏️ 수정</button><button type="button" id="docsheet" class="btn">📤 시트 저장</button><button type="button" id="doccopy" class="btn">복사</button></div><div id="doccap" class="sub"></div></div>
     <details class="vhelp"><summary>ⓘ 안내</summary><p class="sub">비짓재팬웹 QR 같은 캡처를 넣어 두면 오프라인에서도 크게 볼 수 있어요. 서버·구글 시트·GitHub로는 보내지 않고 이 폰 브라우저에만 저장돼요. 원본은 사진첩에도 남겨 두세요.</p></details>
   </details>
 </section>
@@ -1400,6 +1400,19 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         ed.hidden=true;editing=null;render();}).catch(function(){alert('저장하지 못했어요');});});
     document.getElementById('docmemo').addEventListener('click',function(){openEd(null);});
     document.getElementById('docedit').addEventListener('click',function(){if(curm)openEd(curm);});
+    /* 메모를 내 구글 시트("메모" 탭)에 보내 두기: 누른 메모만, 쓰기 전용(서버에 읽기 기능 없음) */
+    document.getElementById('docsheet').addEventListener('click',function(){
+      if(!curm)return;var m=curm,url=window.__osakaSyncUrl,pw=null;try{pw=localStorage.getItem('osaka-pass');}catch(e){}
+      if(!url||!pw){alert('서버 주소나 공유 암호가 없어요. 앱을 새로 열어 암호를 입력하세요.');return;}
+      var risky=/여권|passport|PIN|핀번호|[A-Z]\d{3}[A-Z0-9]\d{4}|주민|카드번호/i.test(m.name+' '+m.text);
+      if(!confirm((risky?'여권번호·PIN 같은 민감한 정보가 들어 있는 것 같아요.\n구글 시트에 저장하면 이 폰 밖에 복사본이 생겨요(본인 구글 계정 안).\n\n':'')+'"'+m.name+'" 메모를 구글 시트의 "메모" 탭에 저장할까요?'))return;
+      var btn=document.getElementById('docsheet');btn.disabled=true;
+      var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort();},20000);
+      fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'memo',pass:pw,id:'m'+m.t,name:m.name,text:m.text}),signal:ctl.signal})
+        .then(function(r){return r.json();}).then(function(j){clearTimeout(tm);btn.disabled=false;
+          if(j.ok){m.sheet=Date.now();tx('readwrite',function(o){return o.put(m);});alert(j.updated?'시트의 같은 메모를 갱신했어요':'구글 시트 "메모" 탭에 저장했어요');}
+          else alert('저장 실패: '+({pass:'암호가 서버와 달라요',bad:'서버가 이 기능을 몰라요(새 Code.gs를 새 버전으로 배포했는지 확인)'}[j.error]||j.error||'알 수 없는 오류'));})
+        .catch(function(){clearTimeout(tm);btn.disabled=false;alert('서버에 연결하지 못했어요. 인터넷과 배포 설정을 확인하세요');});});
     document.getElementById('doccopy').addEventListener('click',function(){var t=document.getElementById('doctxt').textContent;try{navigator.clipboard.writeText(t).then(function(){alert('복사했어요');});}catch(e){}});
     inp.addEventListener('change',function(){
       var fs=[].slice.call(inp.files);if(!fs.length)return;

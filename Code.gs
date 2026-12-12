@@ -50,6 +50,17 @@ function doPost(e) {
       try { return out_(ocr_(String(b.image || ''))); }
       catch (x) { return out_({ error: 'exc', detail: String(x && x.message || x).slice(0, 200) }); }
     }
+    if (b.action === 'memo') {
+      var mname = String(b.name || '').slice(0, 60), mtext = String(b.text || '').slice(0, 20000), mid = String(b.id || '').slice(0, 30);
+      if (!mid || !mname) return out_({ error: 'bad' });
+      var mss = SpreadsheetApp.getActiveSpreadsheet(), msh = mss.getSheetByName('메모');
+      if (!msh) { msh = mss.insertSheet('메모'); msh.appendRow(['id', '이름', '내용', '저장시각']); }
+      var mv = msh.getDataRange().getValues(), mrow = 0;
+      for (var z = 1; z < mv.length; z++) if (String(mv[z][0]) === mid) { mrow = z + 1; break; }
+      var mdata = [mid, mname, mtext, new Date()];
+      if (mrow) { msh.getRange(mrow, 1, 1, 4).setValues([mdata]); return out_({ ok: true, updated: true }); }
+      msh.appendRow(mdata); return out_({ ok: true, updated: false });
+    }
     if (b.action === 'rdel') {
       var dsh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('영수증');
       if (!dsh || !b.ids || !b.ids.length) return out_({ ok: true, removed: 0 });
