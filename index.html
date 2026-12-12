@@ -1215,7 +1215,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
 
   /* 일정 카드에 링크 붙이기: SYNC_URL이 있으면 가족 모두와 공유(구글 시트), 없으면 이 폰에만 저장 */
   (function(){
-    var SYNC_URL='';  /* Code.gs 배포 주소(/exec)를 여기에 넣으면 폰끼리 링크가 연동돼요 */
+    var SYNC_URL='https://script.google.com/macros/s/AKfycbxXpYY7d72YFL3ZkRyofUB-wJtN17QLkzlDvtmGBXEzboMNfEE3W6k6AqGo3OU7zHd6/exec';  /* Code.gs 배포 주소(/exec)를 여기에 넣으면 폰끼리 링크가 연동돼요 */
     var st=null;try{st=window.localStorage;st.getItem('x');}catch(e){st=null;}
     function lget(k){try{return st?st.getItem(k):null;}catch(e){return null;}}
     function lset(k,v){try{if(st)st.setItem(k,v);}catch(e){}}
