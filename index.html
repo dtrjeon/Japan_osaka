@@ -1397,20 +1397,21 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       im.onerror=function(){URL.revokeObjectURL(u);ok('');};im.src=u;});}
     function ocr(f){
       var url=window.__osakaSyncUrl,pw=null;try{pw=localStorage.getItem('osaka-pass');}catch(e){}
-      if(!url||!pw)return Promise.resolve(null);
-      return small(f).then(function(b64){if(!b64)return null;
+      if(!url)return Promise.resolve({err:'앱에 서버 주소가 없어요'});
+      if(!pw)return Promise.resolve({err:'공유 암호가 아직 저장되지 않았어요(앱을 새로 열어 암호를 입력하세요)'});
+      return small(f).then(function(b64){if(!b64)return {err:'사진을 줄이지 못했어요'};
         var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort();},40000);
         return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ocr',pass:pw,image:b64}),signal:ctl.signal})
-          .then(function(r){return r.json();}).then(function(j){clearTimeout(tm);return j.ok?j:null;}).catch(function(){clearTimeout(tm);return null;});});
+          .then(function(r){return r.json();}).then(function(j){clearTimeout(tm);if(j.ok)return j;var m={pass:'암호가 서버와 달라요',nokey:'서버에 ANTHROPIC_KEY가 없어요',bad:'서버가 읽기 기능을 몰라요(새 Code.gs를 새 버전으로 배포했는지 확인)',api:'Claude API 오류',parse:'답을 해석하지 못했어요',exc:'서버 오류'};return {err:(m[j.error]||'알 수 없는 오류')+(j.detail?' ['+j.detail+']':'')};}).catch(function(e){clearTimeout(tm);return {err:'서버에 연결하지 못했어요(배포 권한이 모든 사용자인지, 인터넷을 확인하세요) '+(e&&e.name==='AbortError'?'시간 초과':'')};});});
     }
     function add(files){
       var fs=[].slice.call(files);if(!fs.length)return;var chain=Promise.resolve();
       fs.forEach(function(f,i){chain=chain.then(function(){
         cnt.textContent='영수증을 읽는 중이에요... ('+(i+1)+'/'+fs.length+')';
         return ocr(f).then(function(r){
-          var def=r?((r.store||'')+(r.total!=null?' '+r.total.toLocaleString('ko-KR')+'엔':'')).trim():'';
-          var m=prompt(r?'자동으로 읽었어요. 맞는지 확인하고 고쳐 주세요 (가게 이름과 금액)':'가게 이름과 금액 (예: 돈키호테 12,800엔). 없으면 비워 두세요',def)||'';
-          return shrink(f).then(function(b){var rec={blob:b,t:Date.now()+i,memo:m.slice(0,40)};if(r&&r.date)rec.rdate=r.date;return tx('readwrite',function(o){return o.add(rec);});});
+          var ok=r&&!r.err;var def=ok?((r.store||'')+(r.total!=null?' '+r.total.toLocaleString('ko-KR')+'엔':'')).trim():'';
+          var m=prompt(ok?'자동으로 읽었어요. 맞는지 확인하고 고쳐 주세요 (가게 이름과 금액)':(r&&r.err?'자동 읽기 실패: '+r.err+'\n\n':'')+'가게 이름과 금액 (예: 돈키호테 12,800엔). 없으면 비워 두세요',def)||'';
+          return shrink(f).then(function(b){var rec={blob:b,t:Date.now()+i,memo:m.slice(0,40)};if(ok&&r.date)rec.rdate=r.date;return tx('readwrite',function(o){return o.add(rec);});});
         });});});
       chain.then(render).catch(function(){alert('저장하지 못했어요. 폰 저장 공간을 확인하세요');render();});
     }

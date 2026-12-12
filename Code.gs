@@ -46,7 +46,10 @@ function doPost(e) {
       for (var i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === String(b.id)) s.deleteRow(i + 1);
       return out_({ ok: true });
     }
-    if (b.action === 'ocr') return out_(ocr_(String(b.image || '')));
+    if (b.action === 'ocr') {
+      try { return out_(ocr_(String(b.image || ''))); }
+      catch (x) { return out_({ error: 'exc', detail: String(x && x.message || x).slice(0, 200) }); }
+    }
     return out_({ error: 'bad' });
   } finally { lock.releaseLock(); }
 }
@@ -66,11 +69,11 @@ function ocr_(b64) {
       { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
       { type: 'text', text: prompt }] }] })
   });
-  if (res.getResponseCode() !== 200) return { error: 'api' };
+  if (res.getResponseCode() !== 200) return { error: 'api', detail: res.getResponseCode() + ' ' + res.getContentText().slice(0, 150) };
   try {
     var t = JSON.parse(res.getContentText()).content[0].text;
     var m = t.match(/\{[\s\S]*\}/);
     var j = JSON.parse(m[0]);
     return { ok: true, store: j.store ? String(j.store).slice(0, 30) : '', date: j.date ? String(j.date).slice(0, 10) : '', total: typeof j.total === 'number' ? j.total : null };
-  } catch (e) { return { error: 'parse' }; }
+  } catch (e) { return { error: 'parse', detail: res.getContentText().slice(0, 150) }; }
 }
