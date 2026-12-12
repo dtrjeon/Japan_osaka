@@ -65,15 +65,16 @@ function ocr_(b64) {
   var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    payload: JSON.stringify({ model: MODEL, max_tokens: 300, messages: [{ role: 'user', content: [
+    payload: JSON.stringify({ model: MODEL, max_tokens: 2000, messages: [{ role: 'user', content: [
       { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
       { type: 'text', text: prompt }] }] })
   });
   if (res.getResponseCode() !== 200) return { error: 'api', detail: res.getResponseCode() + ' ' + res.getContentText().slice(0, 150) };
   try {
-    var t = JSON.parse(res.getContentText()).content[0].text;
+    var blocks = JSON.parse(res.getContentText()).content || [], t = '';
+    for (var i = 0; i < blocks.length; i++) { if (blocks[i].type === 'text') t += blocks[i].text; }
     var m = t.match(/\{[\s\S]*\}/);
     var j = JSON.parse(m[0]);
     return { ok: true, store: j.store ? String(j.store).slice(0, 30) : '', date: j.date ? String(j.date).slice(0, 10) : '', total: typeof j.total === 'number' ? j.total : null };
-  } catch (e) { return { error: 'parse', detail: res.getContentText().slice(0, 150) }; }
+  } catch (e) { return { error: 'parse', detail: res.getContentText().slice(-150) }; }
 }
