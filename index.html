@@ -1265,6 +1265,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     function lset(k,v){try{if(st)st.setItem(k,v);}catch(e){}}
     var data={};try{data=JSON.parse(lget(SYNC_URL?'osaka-links-sync':'osaka-mylinks')||'{}')||{};}catch(e){data={};}
     Object.keys(data).forEach(function(k){data[k]=data[k].map(function(x){return typeof x==='string'?{u:x,id:'l'+Math.random().toString(36).slice(2,8)}:x;});});
+    window.__osakaSyncUrl=SYNC_URL;
     var renders=[];
     function save(){lset(SYNC_URL?'osaka-links-sync':'osaka-mylinks',JSON.stringify(data));}
     function lab(u){try{var h=new URL(u).hostname.replace(/^www\./,'');if(h.indexOf('instagram.com')>=0)return ['ig','▶ 인스타'];if(h.indexOf('youtube.com')>=0||h==='youtu.be')return ['','▶ 유튜브'];if(h.indexOf('naver')>=0)return ['','🔗 네이버'];return ['','🔗 '+h];}catch(e){return ['','🔗 링크'];}}
@@ -1391,10 +1392,27 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         });
       }).catch(function(){grid.textContent='영수증을 불러오지 못했어요';});
     }
+    function small(f){return new Promise(function(ok){var im=new Image(),u=URL.createObjectURL(f);
+      im.onload=function(){var M=1400,r=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.8).split(',')[1]);};
+      im.onerror=function(){URL.revokeObjectURL(u);ok('');};im.src=u;});}
+    function ocr(f){
+      var url=window.__osakaSyncUrl,pw=null;try{pw=localStorage.getItem('osaka-pass');}catch(e){}
+      if(!url||!pw)return Promise.resolve(null);
+      return small(f).then(function(b64){if(!b64)return null;
+        var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort();},40000);
+        return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ocr',pass:pw,image:b64}),signal:ctl.signal})
+          .then(function(r){return r.json();}).then(function(j){clearTimeout(tm);return j.ok?j:null;}).catch(function(){clearTimeout(tm);return null;});});
+    }
     function add(files){
       var fs=[].slice.call(files);if(!fs.length)return;var chain=Promise.resolve();
-      fs.forEach(function(f,i){chain=chain.then(function(){var m=prompt('가게 이름과 금액 (예: 돈키호테 12,800엔). 없으면 비워 두세요','')||'';return shrink(f).then(function(b){return tx('readwrite',function(o){return o.add({blob:b,t:Date.now()+i,memo:m.slice(0,40)});});});});});
-      chain.then(render).catch(function(){alert('저장하지 못했어요. 폰 저장 공간을 확인하세요');});
+      fs.forEach(function(f,i){chain=chain.then(function(){
+        cnt.textContent='영수증을 읽는 중이에요... ('+(i+1)+'/'+fs.length+')';
+        return ocr(f).then(function(r){
+          var def=r?((r.store||'')+(r.total!=null?' '+r.total.toLocaleString('ko-KR')+'엔':'')).trim():'';
+          var m=prompt(r?'자동으로 읽었어요. 맞는지 확인하고 고쳐 주세요 (가게 이름과 금액)':'가게 이름과 금액 (예: 돈키호테 12,800엔). 없으면 비워 두세요',def)||'';
+          return shrink(f).then(function(b){var rec={blob:b,t:Date.now()+i,memo:m.slice(0,40)};if(r&&r.date)rec.rdate=r.date;return tx('readwrite',function(o){return o.add(rec);});});
+        });});});
+      chain.then(render).catch(function(){alert('저장하지 못했어요. 폰 저장 공간을 확인하세요');render();});
     }
     var cam=document.getElementById('phcam'),pk=document.getElementById('phpick');
     cam.addEventListener('change',function(){add(cam.files);cam.value='';});
@@ -1421,7 +1439,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         ['#','날짜','가게·메모','금액'].forEach(function(h){var c=document.createElement('th');c.textContent=h;tr.appendChild(c);});th.appendChild(tr);tb.appendChild(th);
         var body=document.createElement('tbody'),total=0,miss=0,lines=[];
         list.forEach(function(d,i){var dt=new Date(d.t),a=amt(d.memo),r=document.createElement('tr');
-          var ds=(dt.getMonth()+1)+'/'+dt.getDate();
+          var ds=d.rdate&&/^\d{4}-\d\d-\d\d$/.test(d.rdate)?(parseInt(d.rdate.slice(5,7),10)+'/'+parseInt(d.rdate.slice(8,10),10)):(dt.getMonth()+1)+'/'+dt.getDate();
           [i+1,ds,d.memo||'(메모 없음)',a==null?'-':fmtY(a)].forEach(function(v,k){var c=document.createElement('td');c.textContent=v;if(k===3)c.className='n';r.appendChild(c);});
           body.appendChild(r);if(a==null)miss++;else total+=a;lines.push((i+1)+'. '+ds+' '+(d.memo||'(메모 없음)')+(a==null?'':' → '+fmtY(a)));});
         tb.appendChild(body);var tf=document.createElement('tfoot'),fr=document.createElement('tr'),c1=document.createElement('td'),c2=document.createElement('td');

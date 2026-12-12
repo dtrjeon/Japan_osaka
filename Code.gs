@@ -4,9 +4,11 @@
  * 2) 아래 PASS를 가족만 아는 암호로 바꿔요
  * 3) 배포 > 새 배포 > 유형 "웹 앱", 실행 계정 "나", 액세스 "모든 사용자"
  * 4) 나온 웹 앱 주소(/exec)를 index.html의 SYNC_URL에 넣어요
+ * 5) 영수증 자동 읽기: 프로젝트 설정(톱니바퀴) > 스크립트 속성에 ANTHROPIC_KEY 이름으로 API 키를 넣어요 (코드에 직접 쓰지 마세요)
  */
 var PASS = '여기에암호';
 var SHEET = '여행링크';
+var MODEL = 'claude-sonnet-5-5';
 
 function sh_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -44,6 +46,31 @@ function doPost(e) {
       for (var i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === String(b.id)) s.deleteRow(i + 1);
       return out_({ ok: true });
     }
+    if (b.action === 'ocr') return out_(ocr_(String(b.image || '')));
     return out_({ error: 'bad' });
   } finally { lock.releaseLock(); }
+}
+
+// 영수증 사진을 Claude에게 보내 가게·날짜·금액을 읽어 와요 (키는 스크립트 속성에만 보관)
+function ocr_(b64) {
+  var key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_KEY');
+  if (!key) return { error: 'nokey' };
+  if (!b64 || b64.length > 6000000) return { error: 'bad' };
+  var prompt = '이 일본 영수증 사진에서 가게 이름, 날짜, 세금 포함 총 지불 금액(엔)을 읽어 주세요. ' +
+    '가게 이름은 한국어로 읽기 쉽게(없으면 원문 그대로) 적어요. 읽을 수 없는 값은 null로 해요. ' +
+    '다른 말 없이 JSON 한 줄만 답해요: {"store":"가게","date":"YYYY-MM-DD","total":숫자}';
+  var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+    payload: JSON.stringify({ model: MODEL, max_tokens: 300, messages: [{ role: 'user', content: [
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
+      { type: 'text', text: prompt }] }] })
+  });
+  if (res.getResponseCode() !== 200) return { error: 'api' };
+  try {
+    var t = JSON.parse(res.getContentText()).content[0].text;
+    var m = t.match(/\{[\s\S]*\}/);
+    var j = JSON.parse(m[0]);
+    return { ok: true, store: j.store ? String(j.store).slice(0, 30) : '', date: j.date ? String(j.date).slice(0, 10) : '', total: typeof j.total === 'number' ? j.total : null };
+  } catch (e) { return { error: 'parse' }; }
 }
