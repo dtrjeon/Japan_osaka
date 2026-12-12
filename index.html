@@ -948,6 +948,15 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
   <div class="mbar"><label class="btn" style="cursor:pointer">＋ 이미지 추가<input type="file" id="docin" accept="image/*" multiple hidden></label></div>
   <div id="docgrid" class="docgrid"></div>
   <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><div id="doccap" class="sub"></div></div>
+  <h2>오사카여행 사진첩 (이 폰에만 저장)</h2>
+  <p class="sub">앱에서 바로 찍거나 사진을 골라 담아요. 이름은 "오사카여행_날짜시간.jpg"로 붙고, 용량을 줄여 저장해요. 폰 사진첩에도 남기려면 사진을 눌러 "폰에 저장"을 누르세요.</p>
+  <div class="mbar">
+    <label class="btn" style="cursor:pointer">📷 사진 찍기<input type="file" id="phcam" accept="image/*" capture="environment" hidden></label>
+    <label class="btn" style="cursor:pointer">🖼 사진 고르기<input type="file" id="phpick" accept="image/*" multiple hidden></label>
+  </div>
+  <div id="phcount" class="sub"></div>
+  <div id="phgrid" class="docgrid"></div>
+  <div id="phview" class="docview" hidden><div class="mbar"><button type="button" id="phclose" class="btn">닫기</button><button type="button" id="phsave" class="btn">폰에 저장</button><button type="button" id="phdel" class="btn">지우기</button></div><img id="phimg" alt="사진 크게 보기"><div id="phcap" class="sub"></div></div>
   <h2>하루 요약</h2>
   <table class="sum">
     <tr><th>12/16 수</th><td>도착, 도톤보리, 미도스지 점등</td></tr>
@@ -1323,6 +1332,50 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       chain.then(function(){inp.value='';render();}).catch(function(){alert('저장하지 못했어요. 저장 공간을 확인하세요');});
     });
     open().then(function(d){db=d;render();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}).catch(function(){grid.textContent='서류 저장소를 열지 못했어요';});
+  })();
+
+  /* 오사카여행 사진첩: 이 폰(IndexedDB)에만 저장, 용량을 줄여 보관해요 */
+  (function(){
+    var grid=document.getElementById('phgrid');if(!grid)return;
+    if(!window.indexedDB){grid.textContent='이 브라우저에서는 사진 저장을 쓸 수 없어요';return;}
+    var db=null,cur=null,urls=[],cnt=document.getElementById('phcount');
+    function open(){return new Promise(function(ok,no){var r=indexedDB.open('osaka-photos',1);r.onupgradeneeded=function(){r.result.createObjectStore('p',{keyPath:'id',autoIncrement:true});};r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};});}
+    function tx(m,f){return new Promise(function(ok,no){var t=db.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=function(){ok(q&&q.result);};t.onerror=function(){no(t.error);};});}
+    function pad(n){return ('0'+n).slice(-2);}
+    function fname(t){var d=new Date(t);return '오사카여행_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.jpg';}
+    function shrink(f){return new Promise(function(ok){
+      var im=new Image(),u=URL.createObjectURL(f);
+      im.onload=function(){var M=2048,r=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){ok(b||f);},'image/jpeg',0.88);};
+      im.onerror=function(){URL.revokeObjectURL(u);ok(f);};im.src=u;});}
+    function render(){
+      tx('readonly',function(o){return o.getAll();}).then(function(list){
+        urls.forEach(function(u){URL.revokeObjectURL(u);});urls=[];grid.innerHTML='';
+        list.sort(function(a,b){return b.t-a.t;});cnt.textContent=list.length?'사진 '+list.length+'장':'';
+        if(!list.length){var e=document.createElement('div');e.className='sub';e.textContent='아직 사진이 없어요';grid.appendChild(e);return;}
+        list.forEach(function(d){
+          var u=URL.createObjectURL(d.blob);urls.push(u);
+          var c=document.createElement('div'),im=document.createElement('img');c.className='dc';im.src=u;im.alt=fname(d.t);im.loading='lazy';
+          im.addEventListener('click',function(){cur={d:d,u:u};document.getElementById('phimg').src=u;document.getElementById('phcap').textContent=fname(d.t);document.getElementById('phview').hidden=false;});
+          c.appendChild(im);grid.appendChild(c);
+        });
+      }).catch(function(){grid.textContent='사진을 불러오지 못했어요';});
+    }
+    function add(files){
+      var fs=[].slice.call(files);if(!fs.length)return;var chain=Promise.resolve();
+      fs.forEach(function(f,i){chain=chain.then(function(){return shrink(f).then(function(b){return tx('readwrite',function(o){return o.add({blob:b,t:Date.now()+i});});});});});
+      chain.then(render).catch(function(){alert('저장하지 못했어요. 폰 저장 공간을 확인하세요');});
+    }
+    var cam=document.getElementById('phcam'),pk=document.getElementById('phpick');
+    cam.addEventListener('change',function(){add(cam.files);cam.value='';});
+    pk.addEventListener('change',function(){add(pk.files);pk.value='';});
+    document.getElementById('phclose').addEventListener('click',function(){document.getElementById('phview').hidden=true;document.getElementById('phimg').removeAttribute('src');cur=null;});
+    document.getElementById('phdel').addEventListener('click',function(){if(!cur||!confirm('이 사진을 앱에서 지울까요? (폰 사진첩에 저장한 사본은 그대로예요)'))return;var id=cur.d.id;tx('readwrite',function(o){return o.delete(id);}).then(function(){document.getElementById('phclose').click();render();});});
+    document.getElementById('phsave').addEventListener('click',function(){
+      if(!cur)return;var name=fname(cur.d.t),file=new File([cur.d.blob],name,{type:'image/jpeg'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(function(){});return;}
+      var a=document.createElement('a');a.href=cur.u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    });
+    open().then(function(d){db=d;render();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}).catch(function(){grid.textContent='사진 저장소를 열지 못했어요';});
   })();
 
   /* 지도 탭 + 내 주변 맛집 */
