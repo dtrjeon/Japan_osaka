@@ -183,6 +183,7 @@ ol.tl > li::before{
 .myl .lk.ig{background:#fde7f1;color:#be185d;border-color:#f9a8d4}
 .myl .lk .x{border:0;background:none;color:inherit;font-size:13px;padding:0 0 0 2px;cursor:pointer}
 .myl .add{padding:5px 9px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:12px;cursor:pointer}
+.myl.pulse{animation:pl .6s ease 2}@keyframes pl{50%{background:#fff3b0}}
 .myl form{display:flex;gap:6px;width:100%}.myl input{flex:1;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--card);color:inherit}
 .myl form button{padding:7px 10px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-size:12px;cursor:pointer}
 .mbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -1203,10 +1204,12 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
 
   if ('serviceWorker' in navigator && location.protocol.indexOf('http')===0) navigator.serviceWorker.register('sw.js').catch(function(){});
 
-  /* data-href가 있는 카드는 누르면 링크가 열려요 (안쪽 링크·버튼은 그대로 동작) */
+  /* 링크가 1개인 카드는 카드를 누르면 바로 열리고, 2개 이상이면 아래 링크 버튼을 눌러요 */
   document.querySelectorAll('.card[data-href]').forEach(function(c){
-    function go(){window.open(c.getAttribute('data-href'),'_blank','noopener');}
-    c.addEventListener('click',function(e){if(e.target.closest('a,button,summary,input,label'))return;go();});
+    function chips(){return c.querySelectorAll('.myl .lk');}
+    function go(){var l=chips();if(l.length===1){window.open(l[0].href,'_blank','noopener');return;}
+      var m=c.querySelector('.myl');if(m){m.classList.remove('pulse');void m.offsetWidth;m.classList.add('pulse');}}
+    c.addEventListener('click',function(e){if(e.target.closest('a,button,summary,input,label,form'))return;go();});
     c.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();go();}});
   });
 
@@ -1223,8 +1226,10 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         var h=card.querySelector('h3'),t=card.parentNode.querySelector('.time');
         var key=d+'|'+(t?t.textContent.trim():'')+'|'+(h?h.textContent.trim().slice(0,30):'');
         var box=document.createElement('div');box.className='myl';card.appendChild(box);
+        var fixed=(card.getAttribute('data-href')||'').split(/\s+/).filter(Boolean);
         function render(){
           box.innerHTML='';
+          fixed.forEach(function(u){var l=lab(u),a=document.createElement('a');a.className='lk '+l[0];a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l[1];box.appendChild(a);});
           (data[key]||[]).forEach(function(u,i){
             var l=lab(u),a=document.createElement('a');a.className='lk '+l[0];a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l[1];
             var x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','링크 지우기');
@@ -1243,6 +1248,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
               (data[key]=data[key]||[]).push(v);save();render();});
           });
           box.appendChild(add);
+          var hint=card.querySelector('.igrow .igl');if(hint){var n=box.querySelectorAll('.lk').length;hint.textContent=n>1?'▶ 링크가 '+n+'개예요. 아래 버튼을 눌러 보세요':'▶ 카드를 누르면 인스타 영상이 열려요';}
         }
         render();
       });
