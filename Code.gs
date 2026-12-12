@@ -59,9 +59,10 @@ function ocr_(b64) {
   var key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_KEY');
   if (!key) return { error: 'nokey' };
   if (!b64 || b64.length > 6000000) return { error: 'bad' };
-  var prompt = '이 일본 영수증 사진에서 가게 이름, 날짜, 세금 포함 총 지불 금액(엔)을 읽어 주세요. ' +
-    '가게 이름은 한국어로 읽기 쉽게(없으면 원문 그대로) 적어요. 읽을 수 없는 값은 null로 해요. ' +
-    '다른 말 없이 JSON 한 줄만 답해요: {"store":"가게","date":"YYYY-MM-DD","total":숫자}';
+  var prompt = '이 일본 영수증 사진에서 가게 이름, 날짜, 구입 항목, 총 수량, 세금 포함 총 지불 금액(엔)을 읽어 주세요. ' +
+    '가게 이름과 구입 항목은 한국어로 읽기 쉽게(모르면 원문 그대로) 적고, 구입 항목은 품목 이름만 쉼표로 이어 60자 이내로 줄여요. ' +
+    '총 수량은 영수증에 적힌 품목 수량(개)의 합이에요. 읽을 수 없는 값은 null로 해요. ' +
+    '다른 말 없이 JSON 한 줄만 답해요: {"store":"가게","date":"YYYY-MM-DD","items":"품목, 품목","qty":숫자,"total":숫자}';
   var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
@@ -75,6 +76,6 @@ function ocr_(b64) {
     for (var i = 0; i < blocks.length; i++) { if (blocks[i].type === 'text') t += blocks[i].text; }
     var m = t.match(/\{[\s\S]*\}/);
     var j = JSON.parse(m[0]);
-    return { ok: true, store: j.store ? String(j.store).slice(0, 30) : '', date: j.date ? String(j.date).slice(0, 10) : '', total: typeof j.total === 'number' ? j.total : null };
+    return { ok: true, store: j.store ? String(j.store).slice(0, 30) : '', items: j.items ? String(j.items).slice(0, 60) : '', qty: typeof j.qty === 'number' ? j.qty : null, date: j.date ? String(j.date).slice(0, 10) : '', total: typeof j.total === 'number' ? j.total : null };
   } catch (e) { return { error: 'parse', detail: res.getContentText().slice(-150) }; }
 }

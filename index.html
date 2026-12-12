@@ -201,7 +201,7 @@ ol.tl > li::before{
 .dc .dx{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
 .dc.tx{display:flex;align-items:center;justify-content:center;height:110px;font-size:28px;cursor:pointer}
 .doctxt{white-space:pre-wrap;text-align:left;font:inherit;font-size:15px;line-height:1.6;padding:10px;border:1px solid var(--line);border-radius:10px;margin:10px 0;word-break:break-all}
-.phsum{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card);font-size:13px}
+.phsum{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card);font-size:13px}
 .phsum table{width:100%;border-collapse:collapse}.phsum td,.phsum th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:12px}
 .phsum td.n{text-align:right;white-space:nowrap}.phsum tfoot td{font-weight:800;border-bottom:0}
 .docview{position:fixed;inset:0;z-index:100;background:#fff;overflow:auto;padding:12px;text-align:center}
@@ -1387,8 +1387,8 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         list.forEach(function(d){
           var u=URL.createObjectURL(d.blob);urls.push(u);
           var c=document.createElement('div'),im=document.createElement('img');c.className='dc';im.src=u;im.alt=fname(d.t);im.loading='lazy';
-          im.addEventListener('click',function(){cur={d:d,u:u};document.getElementById('phimg').src=u;document.getElementById('phcap').textContent=fname(d.t)+(d.memo?' · '+d.memo:'');document.getElementById('phview').hidden=false;});
-          c.appendChild(im);if(d.memo){var mm=document.createElement('div');mm.className='nm';mm.textContent=d.memo;c.appendChild(mm);}grid.appendChild(c);
+          im.addEventListener('click',function(){cur={d:d,u:u};document.getElementById('phimg').src=u;document.getElementById('phcap').textContent=fname(d.t)+(d.memo?' · '+brief(d.memo):'');document.getElementById('phview').hidden=false;});
+          c.appendChild(im);if(d.memo){var mm=document.createElement('div');mm.className='nm';mm.textContent=brief(d.memo);c.appendChild(mm);}grid.appendChild(c);
         });
       }).catch(function(){grid.textContent='영수증을 불러오지 못했어요';});
     }
@@ -1409,9 +1409,9 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       fs.forEach(function(f,i){chain=chain.then(function(){
         cnt.textContent='영수증을 읽는 중이에요... ('+(i+1)+'/'+fs.length+')';
         return ocr(f).then(function(r){
-          var ok=r&&!r.err;var def=ok?((r.store||'')+(r.total!=null?' '+r.total.toLocaleString('ko-KR')+'엔':'')).trim():'';
-          var m=prompt(ok?'자동으로 읽었어요. 맞는지 확인하고 고쳐 주세요 (가게 이름과 금액)':(r&&r.err?'자동 읽기 실패: '+r.err+'\n\n':'')+'가게 이름과 금액 (예: 돈키호테 12,800엔). 없으면 비워 두세요',def)||'';
-          return shrink(f).then(function(b){var rec={blob:b,t:Date.now()+i,memo:m.slice(0,40)};if(ok&&r.date)rec.rdate=r.date;return tx('readwrite',function(o){return o.add(rec);});});
+          var ok=r&&!r.err;var def=ok?[(r.store||''),(r.items||''),(r.qty!=null?r.qty:''),(r.total!=null?r.total.toLocaleString('ko-KR')+'엔':'')].join(' / '):'';
+          var m=prompt(ok?'자동으로 읽었어요. 맞는지 확인하고 고쳐 주세요\n(가게 / 구입항목 / 수량 / 엔화)':(r&&r.err?'자동 읽기 실패: '+r.err+'\n\n':'')+'가게 / 구입항목 / 수량 / 엔화\n예: 돈키호테 / 피규어, 과자 / 3 / 12,800엔\n없으면 비워 두세요',def)||'';
+          return shrink(f).then(function(b){var rec={blob:b,t:Date.now()+i,memo:m.slice(0,160)};if(ok&&r.date)rec.rdate=r.date;return tx('readwrite',function(o){return o.add(rec);});});
         });});});
       chain.then(render).catch(function(){alert('저장하지 못했어요. 폰 저장 공간을 확인하세요');render();});
     }
@@ -1419,8 +1419,8 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     cam.addEventListener('change',function(){add(cam.files);cam.value='';});
     pk.addEventListener('change',function(){add(pk.files);pk.value='';});
     document.getElementById('phclose').addEventListener('click',function(){document.getElementById('phview').hidden=true;document.getElementById('phimg').removeAttribute('src');cur=null;});
-    document.getElementById('phmemo').addEventListener('click',function(){if(!cur)return;var m=prompt('가게 이름과 금액',cur.d.memo||'');if(m===null)return;cur.d.memo=m.slice(0,40);var d=cur.d;
-      tx('readwrite',function(o){return o.put(d);}).then(function(){document.getElementById('phcap').textContent=fname(d.t)+(d.memo?' · '+d.memo:'');render();});});
+    document.getElementById('phmemo').addEventListener('click',function(){if(!cur)return;var m=prompt('가게 / 구입항목 / 수량 / 엔화\n예: 돈키호테 / 피규어, 과자 / 3 / 12,800엔',cur.d.memo||'');if(m===null)return;cur.d.memo=m.slice(0,160);var d=cur.d;
+      tx('readwrite',function(o){return o.put(d);}).then(function(){document.getElementById('phcap').textContent=fname(d.t)+(d.memo?' · '+brief(d.memo):'');render();});});
     document.getElementById('phdel').addEventListener('click',function(){if(!cur||!confirm('이 영수증 사진을 앱에서 지울까요? (폰 사진첩에 저장한 사본은 그대로예요)'))return;var id=cur.d.id;tx('readwrite',function(o){return o.delete(id);}).then(function(){document.getElementById('phclose').click();render();});});
     document.getElementById('phsave').addEventListener('click',function(){
       if(!cur)return;var name=fname(cur.d.t),file=new File([cur.d.blob],name,{type:'image/jpeg'});
@@ -1430,6 +1430,10 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     /* 영수증 목록과 합계: 메모 속 금액(엔)을 더해요 */
     function amt(m){var r=/([0-9][0-9,]*)\s*(?:엔|円|yen|¥|￥)?/gi,x,last=null;var t=(m||'').replace(/[¥￥]/g,'');while((x=r.exec(t)))last=x[1];return last?parseInt(last.replace(/,/g,''),10):null;}
     function fmtY(n){return n.toLocaleString('ko-KR')+'엔';}
+    function pm(m){m=m||'';var p=m.split('/').map(function(x){return x.trim();});
+      if(p.length>=4)return {store:p[0],items:p[1],qty:p[2],yen:amt(p[3])};
+      var a=amt(m);return {store:m.replace(/[0-9][0-9,]*\s*(?:엔|円|yen|¥|￥)?\s*$/i,'').trim()||m,items:'',qty:'',yen:a};}
+    function brief(m){var q=pm(m);return q.store+(q.yen!=null?' '+fmtY(q.yen):'');}
     /* 환율: 무료 공개 API(키 없음)로 엔→원, 1시간 캐시, 실패하면 마지막 값 */
     function fmtW(n){return Math.round(n).toLocaleString('ko-KR')+'원';}
     function getFx(force){
@@ -1449,20 +1453,20 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         list.sort(function(a,b){return a.t-b.t;});sumBox.innerHTML='';
         if(!list.length){sumBox.textContent='아직 영수증이 없어요';sumBox.hidden=false;return;}
         var tb=document.createElement('table'),th=document.createElement('thead'),tr=document.createElement('tr');
-        ['#','날짜','가게·메모','엔','원'].forEach(function(h){var c=document.createElement('th');c.textContent=h;tr.appendChild(c);});th.appendChild(tr);tb.appendChild(th);
-        var body=document.createElement('tbody'),total=0,miss=0,lines=[];
-        list.forEach(function(d,i){var dt=new Date(d.t),a=amt(d.memo),r=document.createElement('tr');
+        ['날짜','가게','구입항목','수량','엔화','한화'].forEach(function(h){var c=document.createElement('th');c.textContent=h;tr.appendChild(c);});th.appendChild(tr);tb.appendChild(th);
+        var body=document.createElement('tbody'),total=0,miss=0,qty=0,lines=['날짜\t가게\t구입항목\t수량\t엔화\t한화'];
+        list.forEach(function(d,i){var dt=new Date(d.t),q=pm(d.memo),a=q.yen,r=document.createElement('tr');
           var ds=d.rdate&&/^\d{4}-\d\d-\d\d$/.test(d.rdate)?(parseInt(d.rdate.slice(5,7),10)+'/'+parseInt(d.rdate.slice(8,10),10)):(dt.getMonth()+1)+'/'+dt.getDate();
-          [i+1,ds,d.memo||'(메모 없음)',a==null?'-':fmtY(a),a==null||!fx?'-':fmtW(a*fx.r)].forEach(function(v,k){var c=document.createElement('td');c.textContent=v;if(k>=3)c.className='n';r.appendChild(c);});
-          body.appendChild(r);if(a==null)miss++;else total+=a;lines.push((i+1)+'. '+ds+' '+(d.memo||'(메모 없음)')+(a==null?'':' → '+fmtY(a)+(fx?' ('+fmtW(a*fx.r)+')':'')));});
+          [ds,q.store||'(메모 없음)',q.items||'-',q.qty||'-',a==null?'-':fmtY(a),a==null||!fx?'-':fmtW(a*fx.r)].forEach(function(v,k){var c=document.createElement('td');c.textContent=v;if(k>=3)c.className='n';r.appendChild(c);});
+          body.appendChild(r);if(a==null)miss++;else total+=a;if(q.qty&&!isNaN(parseInt(q.qty,10)))qty+=parseInt(q.qty,10);lines.push(ds+'\t'+(q.store||'(메모 없음)')+'\t'+(q.items||'')+'\t'+(q.qty||'')+'\t'+(a==null?'':fmtY(a))+'\t'+(a==null||!fx?'':fmtW(a*fx.r)));});
         tb.appendChild(body);var tf=document.createElement('tfoot'),fr=document.createElement('tr'),c1=document.createElement('td'),c2=document.createElement('td');
-        c1.colSpan=3;c1.textContent='합계 ('+list.length+'장'+(miss?', 금액 없는 '+miss+'장 제외':'')+')';c2.className='n';c2.textContent=fmtY(total);var c3=document.createElement('td');c3.className='n';c3.textContent=fx?fmtW(total*fx.r):'-';fr.appendChild(c1);fr.appendChild(c2);fr.appendChild(c3);tf.appendChild(fr);tb.appendChild(tf);
-        sumBox.appendChild(tb);lastText=lines.join('\n')+'\n합계 '+fmtY(total)+(fx?' ('+fmtW(total*fx.r)+')':'');
+        c1.colSpan=3;c1.textContent='합계 ('+list.length+'장'+(miss?', 금액 없는 '+miss+'장 제외':'')+')';var cq=document.createElement('td');cq.className='n';cq.textContent=qty||'-';fr.appendChild(c1);fr.appendChild(cq);c2.className='n';c2.textContent=fmtY(total);var c3=document.createElement('td');c3.className='n';c3.textContent=fx?fmtW(total*fx.r):'-';fr.appendChild(c2);fr.appendChild(c3);tf.appendChild(fr);tb.appendChild(tf);
+        sumBox.appendChild(tb);lastText=lines.join('\n')+'\n합계\t\t\t'+(qty||'')+'\t'+fmtY(total)+'\t'+(fx?fmtW(total*fx.r):'');
         var cp=document.createElement('button');cp.type='button';cp.className='btn';cp.style.marginTop='8px';cp.textContent='목록 복사';
         cp.addEventListener('click',function(){try{navigator.clipboard.writeText(lastText).then(function(){alert('복사했어요');});}catch(e){}});sumBox.appendChild(cp);
         var fxn=document.createElement('div');fxn.className='sub';fxn.textContent=fxText(fx);sumBox.appendChild(fxn);
         var rb=document.createElement('button');rb.type='button';rb.className='btn';rb.style.margin='6px 0 0 6px';rb.textContent='💱 환율 새로고침';rb.addEventListener('click',function(){rb.textContent='가져오는 중…';getFx(true).then(buildList);});sumBox.appendChild(rb);
-        var nt=document.createElement('div');nt.className='sub';nt.textContent='메모의 마지막 숫자를 금액으로 더해요. 가게별 면세 기준과 환급액은 가게에서 받은 안내를 따르세요.';sumBox.appendChild(nt);
+        var nt=document.createElement('div');nt.className='sub';nt.textContent='"가게 / 구입항목 / 수량 / 엔화" 순서로 적은 메모를 표로 만들어요. 복사하면 엑셀·시트에 바로 붙여 넣을 수 있어요.\u0020 가게별 면세 기준과 환급액은 가게에서 받은 안내를 따르세요.';sumBox.appendChild(nt);
         sumBox.hidden=false;});
     }
     document.getElementById('phlist').addEventListener('click',function(){
