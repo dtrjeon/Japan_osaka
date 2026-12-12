@@ -201,6 +201,9 @@ ol.tl > li::before{
 .dc .dx{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
 .dc.tx{display:flex;align-items:center;justify-content:center;height:110px;font-size:28px;cursor:pointer}
 .doctxt{white-space:pre-wrap;text-align:left;font:inherit;font-size:15px;line-height:1.6;padding:10px;border:1px solid var(--line);border-radius:10px;margin:10px 0;word-break:break-all}
+.phsum{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card);font-size:13px}
+.phsum table{width:100%;border-collapse:collapse}.phsum td,.phsum th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:12px}
+.phsum td.n{text-align:right;white-space:nowrap}.phsum tfoot td{font-weight:800;border-bottom:0}
 .docview{position:fixed;inset:0;z-index:100;background:#fff;overflow:auto;padding:12px;text-align:center}
 .docview img[hidden]{display:none}
 .docview img{max-width:100%;height:auto;margin:10px auto;display:block}
@@ -924,6 +927,8 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     <label class="btn" style="cursor:pointer">🖼 영수증 고르기<input type="file" id="phpick" accept="image/*" multiple hidden></label>
   </div>
   <div id="phcount" class="sub"></div>
+  <div class="mbar"><button type="button" id="phlist" class="btn">📋 영수증 목록·합계 보기</button></div>
+  <div id="phsum" class="phsum" hidden></div>
   <div id="phgrid" class="docgrid"></div>
   <div id="phview" class="docview" hidden><div class="mbar"><button type="button" id="phclose" class="btn">닫기</button><button type="button" id="phsave" class="btn">폰에 저장</button><button type="button" id="phmemo" class="btn">메모 수정</button><button type="button" id="phdel" class="btn">지우기</button></div><img id="phimg" alt="영수증 크게 보기"><div id="phcap" class="sub"></div></div>
 </section>
@@ -1402,6 +1407,30 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       if(!cur)return;var name=fname(cur.d.t),file=new File([cur.d.blob],name,{type:'image/jpeg'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(function(){});return;}
       var a=document.createElement('a');a.href=cur.u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    });
+    /* 영수증 목록과 합계: 메모 속 금액(엔)을 더해요 */
+    function amt(m){var r=/([0-9][0-9,]*)\s*(?:엔|円|yen|¥|￥)?/gi,x,last=null;var t=(m||'').replace(/[¥￥]/g,'');while((x=r.exec(t)))last=x[1];return last?parseInt(last.replace(/,/g,''),10):null;}
+    function fmtY(n){return n.toLocaleString('ko-KR')+'엔';}
+    var sumBox=document.getElementById('phsum'),lastText='';
+    document.getElementById('phlist').addEventListener('click',function(){
+      if(!sumBox.hidden){sumBox.hidden=true;return;}
+      tx('readonly',function(o){return o.getAll();}).then(function(list){
+        list.sort(function(a,b){return a.t-b.t;});sumBox.innerHTML='';
+        if(!list.length){sumBox.textContent='아직 영수증이 없어요';sumBox.hidden=false;return;}
+        var tb=document.createElement('table'),th=document.createElement('thead'),tr=document.createElement('tr');
+        ['#','날짜','가게·메모','금액'].forEach(function(h){var c=document.createElement('th');c.textContent=h;tr.appendChild(c);});th.appendChild(tr);tb.appendChild(th);
+        var body=document.createElement('tbody'),total=0,miss=0,lines=[];
+        list.forEach(function(d,i){var dt=new Date(d.t),a=amt(d.memo),r=document.createElement('tr');
+          var ds=(dt.getMonth()+1)+'/'+dt.getDate();
+          [i+1,ds,d.memo||'(메모 없음)',a==null?'-':fmtY(a)].forEach(function(v,k){var c=document.createElement('td');c.textContent=v;if(k===3)c.className='n';r.appendChild(c);});
+          body.appendChild(r);if(a==null)miss++;else total+=a;lines.push((i+1)+'. '+ds+' '+(d.memo||'(메모 없음)')+(a==null?'':' → '+fmtY(a)));});
+        tb.appendChild(body);var tf=document.createElement('tfoot'),fr=document.createElement('tr'),c1=document.createElement('td'),c2=document.createElement('td');
+        c1.colSpan=3;c1.textContent='합계 ('+list.length+'장'+(miss?', 금액 없는 '+miss+'장 제외':'')+')';c2.className='n';c2.textContent=fmtY(total);fr.appendChild(c1);fr.appendChild(c2);tf.appendChild(fr);tb.appendChild(tf);
+        sumBox.appendChild(tb);lastText=lines.join('\n')+'\n합계 '+fmtY(total);
+        var cp=document.createElement('button');cp.type='button';cp.className='btn';cp.style.marginTop='8px';cp.textContent='목록 복사';
+        cp.addEventListener('click',function(){try{navigator.clipboard.writeText(lastText).then(function(){alert('복사했어요');});}catch(e){}});sumBox.appendChild(cp);
+        var nt=document.createElement('div');nt.className='sub';nt.textContent='메모의 마지막 숫자를 금액으로 더해요. 가게별 면세 기준과 환급액은 가게에서 받은 안내를 따르세요.';sumBox.appendChild(nt);
+        sumBox.hidden=false;});
     });
     open().then(function(d){db=d;render();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}).catch(function(){grid.textContent='사진 저장소를 열지 못했어요';});
   })();
