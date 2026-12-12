@@ -1463,6 +1463,19 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         list.forEach(function(d,i){var dt=new Date(d.t),q=pm(d.memo),mo=q.mo,w=toWon(mo,fx),r=document.createElement('tr');
           var ds=d.rdate&&/^\d{4}-\d\d-\d\d$/.test(d.rdate)?(parseInt(d.rdate.slice(5,7),10)+'/'+parseInt(d.rdate.slice(8,10),10)):(dt.getMonth()+1)+'/'+dt.getDate();
           [ds,q.store||'(메모 없음)',q.items||'-',q.qty||'-',mo?fmtM(mo.v,mo.c):'-',w==null?'-':fmtW(w)].forEach(function(v,k){var c=document.createElement('td');c.textContent=v;if(k>=3)c.className='n';r.appendChild(c);});
+          r.style.cursor='pointer';r.title='눌러서 수정';
+          r.addEventListener('click',function(){
+            var iso=(d.rdate&&/^\d{4}-\d\d-\d\d$/.test(d.rdate))?d.rdate:(dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2));
+            var st=prompt('가게 이름 (1/5)',q.store||'');if(st===null)return;
+            var it=prompt('구입항목 (2/5)',q.items||'');if(it===null)return;
+            var qy=prompt('수량 (3/5)',q.qty||'');if(qy===null)return;
+            var am=prompt('금액 (4/5)\n뒤에 엔·원·$를 붙이세요. 예: 12,800엔 / 5,000원 / $12.50',mo?fmtM(mo.v,mo.c):'');if(am===null)return;
+            var dd=prompt('날짜 (5/5) 예: 2026-12-17',iso);if(dd===null)return;dd=dd.trim();
+            if(dd&&!/^\d{4}-\d{1,2}-\d{1,2}$/.test(dd)){alert('날짜는 2026-12-17 모양으로 적어 주세요. 날짜는 바꾸지 않았어요.');dd=iso;}
+            if(dd){var z=dd.split('-');dd=z[0]+'-'+('0'+z[1]).slice(-2)+'-'+('0'+z[2]).slice(-2);}
+            d.memo=[st.trim(),it.trim(),qy.trim(),am.trim()].join(' / ').slice(0,160);if(dd)d.rdate=dd;
+            tx('readwrite',function(o){return o.put(d);}).then(function(){render();getFx(false).then(buildList);});
+          });
           body.appendChild(r);if(!mo)miss++;else{sub[mo.c]=(sub[mo.c]||0)+mo.v;if(w!=null)total+=w;}if(q.qty&&!isNaN(parseInt(q.qty,10)))qty+=parseInt(q.qty,10);
           rows.push({id:String(d.t),date:(d.rdate&&/^\d{4}-\d\d-\d\d$/.test(d.rdate)?d.rdate:(dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2))),store:q.store||'',items:q.items||'',qty:q.qty&&!isNaN(parseInt(q.qty,10))?parseInt(q.qty,10):'',amount:mo?mo.v:'',cur:mo?mo.c:'',won:w==null?'':Math.round(w)});lines.push(ds+'\t'+(q.store||'(메모 없음)')+'\t'+(q.items||'')+'\t'+(q.qty||'')+'\t'+(mo?fmtM(mo.v,mo.c):'')+'\t'+(w==null?'':fmtW(w)));});
         tb.appendChild(body);var tf=document.createElement('tfoot'),fr=document.createElement('tr'),c1=document.createElement('td'),c2=document.createElement('td');
@@ -1485,7 +1498,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         cp.addEventListener('click',function(){try{navigator.clipboard.writeText(lastText).then(function(){alert('복사했어요');});}catch(e){}});sumBox.appendChild(cp);
         var fxn=document.createElement('div');fxn.className='sub';fxn.textContent=fxText(fx);sumBox.appendChild(fxn);
         var rb=document.createElement('button');rb.type='button';rb.className='btn';rb.style.margin='6px 0 0 6px';rb.textContent='💱 환율 새로고침';rb.addEventListener('click',function(){rb.textContent='가져오는 중…';getFx(true).then(buildList);});sumBox.appendChild(rb);
-        var nt=document.createElement('div');nt.className='sub';nt.textContent='"가게 / 구입항목 / 수량 / 금액" 순서로 적은 메모를 표로 만들어요. 금액 뒤에 엔·원·$를 붙이면 통화를 구분해 한화로 바꿔요(안 붙이면 엔). 복사하면 엑셀·시트에 바로 붙여 넣을 수 있어요.\u0020 가게별 면세 기준과 환급액은 가게에서 받은 안내를 따르세요.';sumBox.appendChild(nt);
+        var nt=document.createElement('div');nt.className='sub';nt.textContent='표의 줄을 누르면 가게·구입항목·수량·금액·날짜를 고칠 수 있어요. 고친 뒤 "구글시트에 저장"을 다시 누르면 시트의 같은 줄이 갱신돼요. "가게 / 구입항목 / 수량 / 금액" 순서로 적은 메모를 표로 만들어요. 금액 뒤에 엔·원·$를 붙이면 통화를 구분해 한화로 바꿔요(안 붙이면 엔). 복사하면 엑셀·시트에 바로 붙여 넣을 수 있어요.\u0020 가게별 면세 기준과 환급액은 가게에서 받은 안내를 따르세요.';sumBox.appendChild(nt);
         sumBox.hidden=false;});
     }
     document.getElementById('phlist').addEventListener('click',function(){
