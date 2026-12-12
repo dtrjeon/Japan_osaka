@@ -50,6 +50,14 @@ function doPost(e) {
       try { return out_(ocr_(String(b.image || ''))); }
       catch (x) { return out_({ error: 'exc', detail: String(x && x.message || x).slice(0, 200) }); }
     }
+    if (b.action === 'rdel') {
+      var dsh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('영수증');
+      if (!dsh || !b.ids || !b.ids.length) return out_({ ok: true, removed: 0 });
+      var dv = dsh.getDataRange().getValues(), ids = {}, rm = 0;
+      for (var q = 0; q < b.ids.length; q++) ids[String(b.ids[q])] = 1;
+      for (var m = dv.length - 1; m >= 1; m--) if (ids[String(dv[m][0])]) { dsh.deleteRow(m + 1); rm++; }
+      return out_({ ok: true, removed: rm });
+    }
     if (b.action === 'receipts') {
       var rs = b.rows;
       if (!rs || !rs.length || rs.length > 300) return out_({ error: 'bad' });
