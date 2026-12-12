@@ -276,6 +276,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     <button class="tab" role="tab" id="tab-weather" aria-controls="weather" aria-selected="false" data-day="weather" tabindex="-1">날씨<small>옷차림</small></button>
     <button class="tab" role="tab" id="tab-food" aria-controls="food" aria-selected="false" data-day="food" tabindex="-1">맛집<small>리스트</small></button>
     <button class="tab" role="tab" id="tab-rmap" aria-controls="rmap" aria-selected="false" data-day="rmap" tabindex="-1">지도<small>내 주변</small></button>
+    <button class="tab" role="tab" id="tab-vault" aria-controls="vault" aria-selected="false" data-day="vault" tabindex="-1">보관함<small>서류·사진</small></button>
     <button class="tab" role="tab" id="tab-todo" aria-controls="todo" aria-selected="false" data-day="todo" tabindex="-1">준비<small>확인</small></button>
   </div>
 </div>
@@ -898,6 +899,23 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
   <p class="sub">지도는 오픈스트리트맵이고, 길찾기는 구글 지도로 열려요. 내 위치는 폰 안에서만 쓰고 저장하거나 보내지 않아요. 일부 가게는 위치가 대략이라 "약"으로 표시돼요.</p>
 </section>
 
+<section class="panel" id="vault" role="tabpanel" aria-labelledby="tab-vault" hidden>
+  <h2 style="margin-top:0">내 서류 (이 폰에만 저장)</h2>
+  <p class="sub">비짓재팬웹 QR 같은 캡처를 넣어 두면 오프라인에서도 크게 볼 수 있어요. 서버·구글 시트·GitHub로는 보내지 않고 이 폰 브라우저에만 저장돼요. 원본은 사진첩에도 남겨 두세요.</p>
+  <div class="mbar"><label class="btn" style="cursor:pointer">＋ 이미지 추가<input type="file" id="docin" accept="image/*" multiple hidden></label></div>
+  <div id="docgrid" class="docgrid"></div>
+  <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><div id="doccap" class="sub"></div></div>
+  <h2>오사카여행 사진첩 (이 폰에만 저장)</h2>
+  <p class="sub">앱에서 바로 찍거나 사진을 골라 담아요. 이름은 "오사카여행_날짜시간.jpg"로 붙고, 용량을 줄여 저장해요. 폰 사진첩에도 남기려면 사진을 눌러 "폰에 저장"을 누르세요.</p>
+  <div class="mbar">
+    <label class="btn" style="cursor:pointer">📷 사진 찍기<input type="file" id="phcam" accept="image/*" capture="environment" hidden></label>
+    <label class="btn" style="cursor:pointer">🖼 사진 고르기<input type="file" id="phpick" accept="image/*" multiple hidden></label>
+  </div>
+  <div id="phcount" class="sub"></div>
+  <div id="phgrid" class="docgrid"></div>
+  <div id="phview" class="docview" hidden><div class="mbar"><button type="button" id="phclose" class="btn">닫기</button><button type="button" id="phsave" class="btn">폰에 저장</button><button type="button" id="phdel" class="btn">지우기</button></div><img id="phimg" alt="사진 크게 보기"><div id="phcap" class="sub"></div></div>
+</section>
+
 <section class="panel" id="todo" role="tabpanel" aria-labelledby="tab-todo" hidden>
   <h2 style="margin-top:0">출발 전 확인할 것</h2>
   <ul class="check">
@@ -943,20 +961,6 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     <li><label for="c26"><input type="checkbox" id="c26" data-k="c26"><span>부치는 짐 무게 재기: 무게를 넘기면 추가 요금이 붙어요. 집에서 한 번 재고 나오세요</span></label></li>
     <li><label for="c27"><input type="checkbox" id="c27" data-k="c27"><span>탑승구 위치부터 확인하기: 면세점은 탑승구를 확인한 다음에 보세요</span></label></li>
   </ul>
-  <h2>내 서류 (이 폰에만 저장)</h2>
-  <p class="sub">비짓재팬웹 QR 같은 캡처를 넣어 두면 오프라인에서도 크게 볼 수 있어요. 서버·구글 시트·GitHub로는 보내지 않고 이 폰 브라우저에만 저장돼요. 원본은 사진첩에도 남겨 두세요.</p>
-  <div class="mbar"><label class="btn" style="cursor:pointer">＋ 이미지 추가<input type="file" id="docin" accept="image/*" multiple hidden></label></div>
-  <div id="docgrid" class="docgrid"></div>
-  <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><div id="doccap" class="sub"></div></div>
-  <h2>오사카여행 사진첩 (이 폰에만 저장)</h2>
-  <p class="sub">앱에서 바로 찍거나 사진을 골라 담아요. 이름은 "오사카여행_날짜시간.jpg"로 붙고, 용량을 줄여 저장해요. 폰 사진첩에도 남기려면 사진을 눌러 "폰에 저장"을 누르세요.</p>
-  <div class="mbar">
-    <label class="btn" style="cursor:pointer">📷 사진 찍기<input type="file" id="phcam" accept="image/*" capture="environment" hidden></label>
-    <label class="btn" style="cursor:pointer">🖼 사진 고르기<input type="file" id="phpick" accept="image/*" multiple hidden></label>
-  </div>
-  <div id="phcount" class="sub"></div>
-  <div id="phgrid" class="docgrid"></div>
-  <div id="phview" class="docview" hidden><div class="mbar"><button type="button" id="phclose" class="btn">닫기</button><button type="button" id="phsave" class="btn">폰에 저장</button><button type="button" id="phdel" class="btn">지우기</button></div><img id="phimg" alt="사진 크게 보기"><div id="phcap" class="sub"></div></div>
   <h2>하루 요약</h2>
   <table class="sum">
     <tr><th>12/16 수</th><td>도착, 도톤보리, 미도스지 점등</td></tr>
