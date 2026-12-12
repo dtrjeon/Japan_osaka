@@ -186,6 +186,13 @@ ol.tl > li::before{
 .myl.pulse{animation:pl .6s ease 2}@keyframes pl{50%{background:#fff3b0}}
 .myl form{display:flex;gap:6px;width:100%}.myl input{flex:1;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--card);color:inherit}
 .myl form button{padding:7px 10px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-size:12px;cursor:pointer}
+.docgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.dc{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.dc img{width:100%;height:110px;object-fit:cover;display:block;cursor:pointer}
+.dc .nm{font-size:11px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc .dx{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.docview{position:fixed;inset:0;z-index:100;background:#fff;overflow:auto;padding:12px;text-align:center}
+.docview img{max-width:100%;height:auto;margin:10px auto;display:block}
 .mbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .mbar select{flex:1;min-width:130px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:12px}
 .leafmap{height:340px;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0;background:#e8e4dc}
@@ -936,6 +943,11 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     <li><label for="c26"><input type="checkbox" id="c26" data-k="c26"><span>부치는 짐 무게 재기: 무게를 넘기면 추가 요금이 붙어요. 집에서 한 번 재고 나오세요</span></label></li>
     <li><label for="c27"><input type="checkbox" id="c27" data-k="c27"><span>탑승구 위치부터 확인하기: 면세점은 탑승구를 확인한 다음에 보세요</span></label></li>
   </ul>
+  <h2>내 서류 (이 폰에만 저장)</h2>
+  <p class="sub">비짓재팬웹 QR 같은 캡처를 넣어 두면 오프라인에서도 크게 볼 수 있어요. 서버·구글 시트·GitHub로는 보내지 않고 이 폰 브라우저에만 저장돼요. 원본은 사진첩에도 남겨 두세요.</p>
+  <div class="mbar"><label class="btn" style="cursor:pointer">＋ 이미지 추가<input type="file" id="docin" accept="image/*" multiple hidden></label></div>
+  <div id="docgrid" class="docgrid"></div>
+  <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><div id="doccap" class="sub"></div></div>
   <h2>하루 요약</h2>
   <table class="sum">
     <tr><th>12/16 수</th><td>도착, 도톤보리, 미도스지 점등</td></tr>
@@ -1279,6 +1291,38 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       });
     });
     if(SYNC_URL){if(!lget('osaka-pass')&&pass()){}pull();document.addEventListener('visibilitychange',function(){if(!document.hidden)pull();});}
+  })();
+
+  /* 내 서류: 이 폰(IndexedDB)에만 저장, 어디로도 전송하지 않아요 */
+  (function(){
+    var inp=document.getElementById('docin'),grid=document.getElementById('docgrid');
+    if(!inp||!window.indexedDB) {if(grid)grid.textContent='이 브라우저에서는 서류 저장을 쓸 수 없어요';return;}
+    var db=null;
+    function open(){return new Promise(function(ok,no){var r=indexedDB.open('osaka-docs',1);r.onupgradeneeded=function(){r.result.createObjectStore('d',{keyPath:'id',autoIncrement:true});};r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};});}
+    function tx(m,f){return new Promise(function(ok,no){var t=db.transaction('d',m),q=f(t.objectStore('d'));t.oncomplete=function(){ok(q&&q.result);};t.onerror=function(){no(t.error);};});}
+    var view=document.getElementById('docview'),vi=document.getElementById('docimg'),vc=document.getElementById('doccap'),urls=[];
+    function render(){
+      tx('readonly',function(o){return o.getAll();}).then(function(list){
+        urls.forEach(function(u){URL.revokeObjectURL(u);});urls=[];grid.innerHTML='';
+        if(!list.length){var e=document.createElement('div');e.className='sub';e.textContent='아직 저장한 서류가 없어요';grid.appendChild(e);return;}
+        list.forEach(function(d){
+          var u=URL.createObjectURL(d.blob);urls.push(u);
+          var c=document.createElement('div'),im=document.createElement('img'),n=document.createElement('div'),x=document.createElement('button');
+          c.className='dc';im.src=u;im.alt=d.name;n.className='nm';n.textContent=d.name;x.type='button';x.className='dx';x.textContent='✕';x.setAttribute('aria-label','서류 지우기');
+          im.addEventListener('click',function(){vi.src=u;vc.textContent=d.name;view.hidden=false;});
+          x.addEventListener('click',function(){if(!confirm('"'+d.name+'" 서류를 이 폰에서 지울까요?'))return;tx('readwrite',function(o){return o.delete(d.id);}).then(render);});
+          c.appendChild(im);c.appendChild(n);c.appendChild(x);grid.appendChild(c);
+        });
+      }).catch(function(){grid.textContent='서류를 불러오지 못했어요';});
+    }
+    document.getElementById('docclose').addEventListener('click',function(){view.hidden=true;vi.removeAttribute('src');});
+    inp.addEventListener('change',function(){
+      var fs=[].slice.call(inp.files);if(!fs.length)return;
+      var chain=Promise.resolve();
+      fs.forEach(function(f){chain=chain.then(function(){var nm=prompt('서류 이름 (예: 비짓재팬웹 QR 아빠)',f.name.replace(/\.[^.]+$/,''))||f.name;return tx('readwrite',function(o){return o.add({name:nm.slice(0,30),blob:f,t:Date.now()});});});});
+      chain.then(function(){inp.value='';render();}).catch(function(){alert('저장하지 못했어요. 저장 공간을 확인하세요');});
+    });
+    open().then(function(d){db=d;render();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}).catch(function(){grid.textContent='서류 저장소를 열지 못했어요';});
   })();
 
   /* 지도 탭 + 내 주변 맛집 */
