@@ -54,14 +54,15 @@ function doPost(e) {
       var rs = b.rows;
       if (!rs || !rs.length || rs.length > 300) return out_({ error: 'bad' });
       var ss = SpreadsheetApp.getActiveSpreadsheet(), rsh = ss.getSheetByName('영수증');
-      if (!rsh) { rsh = ss.insertSheet('영수증'); rsh.appendRow(['id', '날짜', '가게', '구입항목', '수량', '엔화', '한화', '저장시각']); }
+      if (!rsh) { rsh = ss.insertSheet('영수증'); rsh.appendRow(['id', '날짜', '가게', '구입항목', '수량', '금액', '통화', '한화', '저장시각']); }
+      else if (String(rsh.getRange(1, 6).getValue()) === '엔화') { rsh.clear(); rsh.appendRow(['id', '날짜', '가게', '구입항목', '수량', '금액', '통화', '한화', '저장시각']); }
       var rv = rsh.getDataRange().getValues(), pos = {};
       for (var k = 1; k < rv.length; k++) pos[String(rv[k][0])] = k + 1;
       var add = 0, upd = 0, now = new Date();
       for (var n = 0; n < rs.length; n++) {
         var r = rs[n], row = [String(r.id).slice(0, 20), String(r.date || '').slice(0, 10), String(r.store || '').slice(0, 60),
-          String(r.items || '').slice(0, 120), r.qty == null || r.qty === '' ? '' : r.qty, typeof r.yen === 'number' ? r.yen : '', typeof r.won === 'number' ? r.won : '', now];
-        if (pos[row[0]]) { rsh.getRange(pos[row[0]], 1, 1, 8).setValues([row]); upd++; }
+          String(r.items || '').slice(0, 120), r.qty == null || r.qty === '' ? '' : r.qty, typeof r.amount === 'number' ? r.amount : '', /^(KRW|JPY|USD)$/.test(String(r.cur)) ? r.cur : '', typeof r.won === 'number' ? r.won : '', now];
+        if (pos[row[0]]) { rsh.getRange(pos[row[0]], 1, 1, 9).setValues([row]); upd++; }
         else { rsh.appendRow(row); add++; }
       }
       return out_({ ok: true, added: add, updated: upd });
@@ -75,10 +76,10 @@ function ocr_(b64) {
   var key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_KEY');
   if (!key) return { error: 'nokey' };
   if (!b64 || b64.length > 6000000) return { error: 'bad' };
-  var prompt = '이 일본 영수증 사진에서 가게 이름, 날짜, 구입 항목, 총 수량, 세금 포함 총 지불 금액(엔)을 읽어 주세요. ' +
+  var prompt = '이 일본 영수증 사진에서 가게 이름, 날짜, 구입 항목, 총 수량, 세금 포함 총 지불 금액을 읽어 주세요. ' +
     '가게 이름과 구입 항목은 한국어로 읽기 쉽게(모르면 원문 그대로) 적고, 구입 항목은 품목 이름만 쉼표로 이어 60자 이내로 줄여요. ' +
-    '총 수량은 영수증에 적힌 품목 수량(개)의 합이에요. 읽을 수 없는 값은 null로 해요. ' +
-    '다른 말 없이 JSON 한 줄만 답해요: {"store":"가게","date":"YYYY-MM-DD","items":"품목, 품목","qty":숫자,"total":숫자}';
+    '총 수량은 영수증에 적힌 품목 수량(개)의 합이에요. 통화는 영수증에 쓰인 글자로 정해요: 한국어면 KRW, 일본어면 JPY, 영어면 USD(달러는 소수점 포함). 금액은 그 통화 기준 숫자예요. 읽을 수 없는 값은 null로 해요. ' +
+    '다른 말 없이 JSON 한 줄만 답해요: {"store":"가게","date":"YYYY-MM-DD","items":"품목, 품목","qty":숫자,"currency":"KRW|JPY|USD","total":숫자}';
   var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
@@ -92,6 +93,6 @@ function ocr_(b64) {
     for (var i = 0; i < blocks.length; i++) { if (blocks[i].type === 'text') t += blocks[i].text; }
     var m = t.match(/\{[\s\S]*\}/);
     var j = JSON.parse(m[0]);
-    return { ok: true, store: j.store ? String(j.store).slice(0, 30) : '', items: j.items ? String(j.items).slice(0, 60) : '', qty: typeof j.qty === 'number' ? j.qty : null, date: j.date ? String(j.date).slice(0, 10) : '', total: typeof j.total === 'number' ? j.total : null };
+    return { ok: true, store: j.store ? String(j.store).slice(0, 30) : '', items: j.items ? String(j.items).slice(0, 60) : '', qty: typeof j.qty === 'number' ? j.qty : null, currency: /^(KRW|JPY|USD)$/.test(String(j.currency)) ? String(j.currency) : 'JPY', date: j.date ? String(j.date).slice(0, 10) : '', total: typeof j.total === 'number' ? j.total : null };
   } catch (e) { return { error: 'parse', detail: res.getContentText().slice(-150) }; }
 }
