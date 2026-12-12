@@ -194,6 +194,13 @@ ol.tl > li::before{
 .myl.pulse{animation:pl .6s ease 2}@keyframes pl{50%{background:#fff3b0}}
 .myl form{display:flex;gap:6px;width:100%}.myl input{flex:1;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--card);color:inherit}
 .myl form button{padding:7px 10px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-size:12px;cursor:pointer}
+.vbox{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 12px 10px;margin:12px 0}
+.vbox>summary{font-weight:800;font-size:16px;padding:13px 0 6px;cursor:pointer;list-style:none}
+.vbox>summary::-webkit-details-marker,.vhelp>summary::-webkit-details-marker{display:none}
+.vbox>summary small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
+.vbox>summary::after{content:'▾';float:right;color:var(--muted)}.vbox:not([open])>summary::after{content:'▸'}
+.vbox:not([open])>summary{padding-bottom:13px}
+.docgrid>.sub{grid-column:1/-1}.vhelp{margin-top:8px}.vhelp>summary{font-size:12px;color:var(--muted);cursor:pointer;list-style:none}
 .docgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 .dc{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
 .dc img{width:100%;height:110px;object-fit:cover;display:block;cursor:pointer}
@@ -915,22 +922,27 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
 </section>
 
 <section class="panel" id="vault" role="tabpanel" aria-labelledby="tab-vault" hidden>
-  <h2 style="margin-top:0">내 서류 (이 폰에만 저장)</h2>
-  <p class="sub">비짓재팬웹 QR 같은 캡처를 넣어 두면 오프라인에서도 크게 볼 수 있어요. 서버·구글 시트·GitHub로는 보내지 않고 이 폰 브라우저에만 저장돼요. 원본은 사진첩에도 남겨 두세요.</p>
-  <div class="mbar"><label class="btn" style="cursor:pointer">＋ 이미지 추가<input type="file" id="docin" accept="image/*" multiple hidden></label><button type="button" id="docmemo" class="btn">＋ 메모 추가</button></div>
-  <div id="docgrid" class="docgrid"></div>
-  <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><pre id="doctxt" class="doctxt" hidden></pre><div class="mbar" id="docact" hidden><button type="button" id="doccopy" class="btn">복사</button></div><div id="doccap" class="sub"></div></div>
-  <h2>오사카영수증 (이 폰에만 저장)</h2>
-  <p class="sub">텍스 리펀드용 영수증을 찍어 두는 곳이에요. 가게 이름과 금액을 메모하면 12/19에 맞춰 보기 편해요. 이름은 "오사카영수증_날짜시간.jpg"로 붙어요. 원본 영수증과 여권은 따로 꼭 챙기세요. 여행 사진은 폰 사진 앱을 쓰세요.</p>
-  <div class="mbar">
-    <label class="btn" style="cursor:pointer">📷 영수증 찍기<input type="file" id="phcam" accept="image/*" capture="environment" hidden></label>
-    <label class="btn" style="cursor:pointer">🖼 영수증 고르기<input type="file" id="phpick" accept="image/*" multiple hidden></label>
-  </div>
-  <div id="phcount" class="sub"></div>
-  <div class="mbar"><button type="button" id="phlist" class="btn">📋 영수증 목록·합계 보기</button></div>
-  <div id="phsum" class="phsum" hidden></div>
-  <div id="phgrid" class="docgrid"></div>
-  <div id="phview" class="docview" hidden><div class="mbar"><button type="button" id="phclose" class="btn">닫기</button><button type="button" id="phsave" class="btn">폰에 저장</button><button type="button" id="phmemo" class="btn">메모 수정</button><button type="button" id="phdel" class="btn">지우기</button></div><img id="phimg" alt="영수증 크게 보기"><div id="phcap" class="sub"></div></div>
+  <details class="vbox" open>
+    <summary>🧾 오사카 영수증 <small>이 폰에만 저장</small></summary>
+    <div class="mbar">
+      <label class="btn" style="cursor:pointer">📷 찍기<input type="file" id="phcam" accept="image/*" capture="environment" hidden></label>
+      <label class="btn" style="cursor:pointer">🖼 고르기<input type="file" id="phpick" accept="image/*" multiple hidden></label>
+      <button type="button" id="phlist" class="btn">📋 목록·합계</button>
+    </div>
+    <div id="phcount" class="sub"></div>
+    <div id="phsum" class="phsum" hidden></div>
+    <div id="phgrid" class="docgrid"></div>
+    <div id="phview" class="docview" hidden><div class="mbar"><button type="button" id="phclose" class="btn">닫기</button><button type="button" id="phsave" class="btn">폰에 저장</button><button type="button" id="phmemo" class="btn">메모 수정</button><button type="button" id="phdel" class="btn">지우기</button></div><img id="phimg" alt="영수증 크게 보기"><div id="phcap" class="sub"></div></div>
+    <details class="vhelp"><summary>ⓘ 안내</summary><p class="sub">텍스 리펀드용 영수증을 찍어 두는 곳이에요. 찍으면 가게·구입항목·수량·금액을 자동으로 읽어 줘요. 사진 이름은 "오사카영수증_날짜시간.jpg"로 붙어요. 원본 영수증과 여권은 따로 꼭 챙기세요. 여행 사진은 폰 사진 앱을 쓰세요.</p></details>
+  </details>
+
+  <details class="vbox">
+    <summary>📁 내 서류 <small>이 폰에만 저장</small></summary>
+    <div class="mbar"><label class="btn" style="cursor:pointer">＋ 이미지<input type="file" id="docin" accept="image/*" multiple hidden></label><button type="button" id="docmemo" class="btn">＋ 메모</button></div>
+    <div id="docgrid" class="docgrid"></div>
+    <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><pre id="doctxt" class="doctxt" hidden></pre><div class="mbar" id="docact" hidden><button type="button" id="doccopy" class="btn">복사</button></div><div id="doccap" class="sub"></div></div>
+    <details class="vhelp"><summary>ⓘ 안내</summary><p class="sub">비짓재팬웹 QR 같은 캡처를 넣어 두면 오프라인에서도 크게 볼 수 있어요. 서버·구글 시트·GitHub로는 보내지 않고 이 폰 브라우저에만 저장돼요. 원본은 사진첩에도 남겨 두세요.</p></details>
+  </details>
 </section>
 
 <section class="panel" id="todo" role="tabpanel" aria-labelledby="tab-todo" hidden>
