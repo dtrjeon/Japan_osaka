@@ -210,7 +210,7 @@ ol.tl > li::before{
 .doctxt{white-space:pre-wrap;text-align:left;font:inherit;font-size:15px;line-height:1.6;padding:10px;border:1px solid var(--line);border-radius:10px;margin:10px 0;word-break:break-all}
 .phsum{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card);font-size:13px}
 .phsum table{width:100%;border-collapse:collapse}.phsum td,.phsum th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:12px}
-.phsum td.n{text-align:right;white-space:nowrap}.phsum tfoot td{font-weight:800;border-bottom:0}
+.phsum td.n{text-align:right;white-space:nowrap}.phsum th{white-space:nowrap}.phsum tfoot td{font-weight:800;border-bottom:0}
 .docview{position:fixed;inset:0;z-index:100;background:#fff;overflow:auto;padding:12px;text-align:center}
 .docview img[hidden]{display:none}
 .docview img{max-width:100%;height:auto;margin:10px auto;display:block}
@@ -1463,7 +1463,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       }).catch(function(){clearTimeout(tm);return c?{JPY:c.JPY,USD:c.USD,t:c.t,old:true}:null;});
     }
     function fxText(fx){if(!fx)return '환율을 못 가져왔어요. 인터넷을 확인하고 다시 열어 보세요.';
-      var d=new Date(fx.t);return '환율 100엔 = '+Math.round(fx.JPY*1000)/10+'원, 1달러 = '+Math.round(fx.USD*10)/10+'원 (기준 '+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+(fx.old?', 연결 실패로 이전 값':', 자동')+'). 실제 카드·환전 금액과는 조금 달라요.';}
+      var d=new Date(fx.t);return '💱 100엔 = '+Math.round(fx.JPY*1000)/10+'원 · 1달러 = '+Math.round(fx.USD*10)/10+'원 ('+(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+(fx.old?' 이전 값':'')+')';}
     var sumBox=document.getElementById('phsum'),lastText='';
     function buildList(fx){
       tx('readonly',function(o){return o.getAll();}).then(function(list){
@@ -1491,9 +1491,10 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
           body.appendChild(r);if(!mo)miss++;else{sub[mo.c]=(sub[mo.c]||0)+mo.v;if(w!=null)total+=w;}if(q.qty&&!isNaN(parseInt(q.qty,10)))qty+=parseInt(q.qty,10);
           rows.push({id:String(d.t),date:(d.rdate&&/^\d{4}-\d\d-\d\d$/.test(d.rdate)?d.rdate:(dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2))),store:q.store||'',items:q.items||'',qty:q.qty&&!isNaN(parseInt(q.qty,10))?parseInt(q.qty,10):'',amount:mo?mo.v:'',cur:mo?mo.c:'',won:w==null?'':Math.round(w)});lines.push(ds+'\t'+(q.store||'(메모 없음)')+'\t'+(q.items||'')+'\t'+(q.qty||'')+'\t'+(mo?fmtM(mo.v,mo.c):'')+'\t'+(w==null?'':fmtW(w)));});
         tb.appendChild(body);var tf=document.createElement('tfoot'),fr=document.createElement('tr'),c1=document.createElement('td'),c2=document.createElement('td');
-        c1.colSpan=3;c1.textContent='합계 ('+list.length+'장'+(miss?', 금액 없는 '+miss+'장 제외':'')+')';var cq=document.createElement('td');cq.className='n';cq.textContent=qty||'-';fr.appendChild(c1);fr.appendChild(cq);var subT=Object.keys(sub).map(function(k){return fmtM(sub[k],k);}).join(' + ')||'-';c2.className='n';c2.style.whiteSpace='normal';c2.textContent=subT;var c3=document.createElement('td');c3.className='n';c3.textContent=fmtW(total);fr.appendChild(c2);fr.appendChild(c3);tf.appendChild(fr);tb.appendChild(tf);
+        c1.colSpan=3;c1.textContent='합계 ('+list.length+'장'+(miss?', 금액 없는 '+miss+'장 제외':'')+')';var cq=document.createElement('td');cq.className='n';cq.textContent=qty||'-';fr.appendChild(c1);fr.appendChild(cq);var subT=Object.keys(sub).map(function(k){return fmtM(sub[k],k);}).join(' + ')||'-';c2.className='n';Object.keys(sub).forEach(function(k){var dv=document.createElement('div');dv.style.whiteSpace='nowrap';dv.textContent=fmtM(sub[k],k);c2.appendChild(dv);});if(!Object.keys(sub).length)c2.textContent='-';var c3=document.createElement('td');c3.className='n';c3.textContent=fmtW(total);fr.appendChild(c2);fr.appendChild(c3);tf.appendChild(fr);tb.appendChild(tf);
         sumBox.appendChild(tb);lastText=lines.join('\n')+'\n합계\t\t\t'+(qty||'')+'\t'+subT+'\t'+fmtW(total);
-        var sb=document.createElement('button');sb.type='button';sb.className='btn';sb.style.cssText='margin:8px 8px 0 0';sb.textContent='📤 구글시트에 저장';
+        var bar=document.createElement('div');bar.className='mbar';sumBox.appendChild(bar);
+        var sb=document.createElement('button');sb.type='button';sb.className='btn';sb.textContent='📤 시트 저장';
         sb.addEventListener('click',function(){
           var url=window.__osakaSyncUrl,pw=null;try{pw=localStorage.getItem('osaka-pass');}catch(e){}
           if(!url||!pw){alert('서버 주소나 공유 암호가 없어요. 앱을 새로 열어 암호를 입력하세요.');return;}
@@ -1501,16 +1502,16 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
           sb.disabled=true;sb.textContent='저장 중…';
           var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort();},30000);
           fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'receipts',pass:pw,rows:rows}),signal:ctl.signal})
-            .then(function(r){return r.json();}).then(function(j){clearTimeout(tm);sb.disabled=false;sb.textContent='📤 구글시트에 저장';
+            .then(function(r){return r.json();}).then(function(j){clearTimeout(tm);sb.disabled=false;sb.textContent='📤 시트 저장';
               if(j.ok)alert('구글시트 "영수증" 탭에 저장했어요 (새로 '+j.added+'건, 고친 것 '+j.updated+'건)');
               else alert('저장 실패: '+({pass:'암호가 서버와 달라요',bad:'서버가 이 기능을 몰라요(새 Code.gs를 새 버전으로 배포했는지 확인)'}[j.error]||j.error||'알 수 없는 오류'));})
-            .catch(function(){clearTimeout(tm);sb.disabled=false;sb.textContent='📤 구글시트에 저장';alert('서버에 연결하지 못했어요. 인터넷과 배포 설정을 확인하세요');});
-        });sumBox.appendChild(sb);
-        var cp=document.createElement('button');cp.type='button';cp.className='btn';cp.style.marginTop='8px';cp.textContent='목록 복사';
-        cp.addEventListener('click',function(){try{navigator.clipboard.writeText(lastText).then(function(){alert('복사했어요');});}catch(e){}});sumBox.appendChild(cp);
+            .catch(function(){clearTimeout(tm);sb.disabled=false;sb.textContent='📤 시트 저장';alert('서버에 연결하지 못했어요. 인터넷과 배포 설정을 확인하세요');});
+        });bar.appendChild(sb);
+        var cp=document.createElement('button');cp.type='button';cp.className='btn';cp.textContent='📋 복사';
+        cp.addEventListener('click',function(){try{navigator.clipboard.writeText(lastText).then(function(){alert('복사했어요');});}catch(e){}});bar.appendChild(cp);
         var fxn=document.createElement('div');fxn.className='sub';fxn.textContent=fxText(fx);sumBox.appendChild(fxn);
-        var rb=document.createElement('button');rb.type='button';rb.className='btn';rb.style.margin='6px 0 0 6px';rb.textContent='💱 환율 새로고침';rb.addEventListener('click',function(){rb.textContent='가져오는 중…';getFx(true).then(buildList);});sumBox.appendChild(rb);
-        var nt=document.createElement('div');nt.className='sub';nt.textContent='표의 줄을 누르면 가게·구입항목·수량·금액·날짜를 고칠 수 있어요. 고친 뒤 "구글시트에 저장"을 다시 누르면 시트의 같은 줄이 갱신돼요. "가게 / 구입항목 / 수량 / 금액" 순서로 적은 메모를 표로 만들어요. 금액 뒤에 엔·원·$를 붙이면 통화를 구분해 한화로 바꿔요(안 붙이면 엔). 복사하면 엑셀·시트에 바로 붙여 넣을 수 있어요.\u0020 가게별 면세 기준과 환급액은 가게에서 받은 안내를 따르세요.';sumBox.appendChild(nt);
+        var rb=document.createElement('button');rb.type='button';rb.className='btn';rb.textContent='💱 환율';rb.addEventListener('click',function(){rb.textContent='가져오는 중…';getFx(true).then(buildList);});bar.appendChild(rb);
+        var nt=document.createElement('p');nt.className='sub';nt.textContent='표의 줄을 누르면 가게·구입항목·수량·금액·날짜를 고칠 수 있어요. 고친 뒤 "구글시트에 저장"을 다시 누르면 시트의 같은 줄이 갱신돼요. "가게 / 구입항목 / 수량 / 금액" 순서로 적은 메모를 표로 만들어요. 금액 뒤에 엔·원·$를 붙이면 통화를 구분해 한화로 바꿔요(안 붙이면 엔). 복사하면 엑셀·시트에 바로 붙여 넣을 수 있어요.\u0020 가게별 면세 기준과 환급액은 가게에서 받은 안내를 따르세요.';var hd=document.createElement('details');hd.className='vhelp';var hs=document.createElement('summary');hs.textContent='ⓘ 사용법';hd.appendChild(hs);hd.appendChild(nt);sumBox.appendChild(hd);
         sumBox.hidden=false;});
     }
     document.getElementById('phlist').addEventListener('click',function(){
