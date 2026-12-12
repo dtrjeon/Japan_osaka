@@ -201,6 +201,11 @@ ol.tl > li::before{
 .myl.pulse{animation:pl .6s ease 2}@keyframes pl{50%{background:#fff3b0}}
 .myl form{display:flex;gap:6px;width:100%}.myl input{flex:1;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--card);color:inherit}
 .myl form button{padding:7px 10px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-size:12px;cursor:pointer}
+.medit{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+.medit[hidden]{display:none}
+.mbox{background:var(--card);border-radius:14px;padding:14px;width:100%;max-width:560px;margin-top:20px}
+.mbox input,.mbox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px}
+.mbox textarea{min-height:240px;resize:vertical;line-height:1.5}
 .vbox{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 12px 10px;margin:12px 0}
 .vbox>summary{font-weight:800;font-size:16px;padding:13px 0 6px;cursor:pointer;list-style:none}
 .vbox>summary::-webkit-details-marker,.vhelp>summary::-webkit-details-marker{display:none}
@@ -930,6 +935,8 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
   <p class="sub">지도는 오픈스트리트맵이고, 길찾기는 구글 지도로 열려요. 내 위치는 폰 안에서만 쓰고 저장하거나 보내지 않아요. 일부 가게는 위치가 대략이라 "약"으로 표시돼요.</p>
 </section>
 
+<div id="memoed" class="medit" hidden><div class="mbox"><input id="medname" maxlength="30" placeholder="메모 이름 (예: 여권 정보)" aria-label="메모 이름"><textarea id="medtext" rows="12" maxlength="4000" placeholder="내용을 입력하거나 붙여 넣으세요" aria-label="메모 내용"></textarea><div class="mbar"><button type="button" id="medsave" class="btn">저장</button><button type="button" id="medcancel" class="btn">취소</button></div></div></div>
+
 <section class="panel" id="vault" role="tabpanel" aria-labelledby="tab-vault" hidden>
   <details class="vbox" open>
     <summary>🧾 오사카 영수증 <small>이 폰에만 저장</small></summary>
@@ -949,7 +956,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     <summary>📁 내 서류 <small>이 폰에만 저장</small></summary>
     <div class="mbar"><label class="btn" style="cursor:pointer">＋ 이미지<input type="file" id="docin" accept="image/*" multiple hidden></label><button type="button" id="docmemo" class="btn">＋ 메모</button></div>
     <div id="docgrid" class="docgrid"></div>
-    <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><pre id="doctxt" class="doctxt" hidden></pre><div class="mbar" id="docact" hidden><button type="button" id="doccopy" class="btn">복사</button></div><div id="doccap" class="sub"></div></div>
+    <div id="docview" class="docview" hidden><button type="button" id="docclose" class="btn">닫기</button><img id="docimg" alt="서류 크게 보기"><pre id="doctxt" class="doctxt" hidden></pre><div class="mbar" id="docact" hidden><button type="button" id="docedit" class="btn">✏️ 수정</button><button type="button" id="doccopy" class="btn">복사</button></div><div id="doccap" class="sub"></div></div>
     <details class="vhelp"><summary>ⓘ 안내</summary><p class="sub">비짓재팬웹 QR 같은 캡처를 넣어 두면 오프라인에서도 크게 볼 수 있어요. 서버·구글 시트·GitHub로는 보내지 않고 이 폰 브라우저에만 저장돼요. 원본은 사진첩에도 남겨 두세요.</p></details>
   </details>
 </section>
@@ -1371,7 +1378,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
           c.className='dc';n.className='nm';n.textContent=d.name;x.type='button';x.className='dx';x.textContent='✕';x.setAttribute('aria-label','서류 지우기');
           if(d.blob){im=document.createElement('img');im.src=u;im.alt=d.name;}else{c.className='dc';im.className='tx';im.textContent='📝';im.style.cssText='display:flex;align-items:center;justify-content:center;height:110px;font-size:30px;cursor:pointer';}
           im.addEventListener('click',function(){var t=document.getElementById('doctxt'),ac=document.getElementById('docact');
-            if(d.blob){vi.src=u;vi.hidden=false;t.hidden=true;ac.hidden=true;}else{vi.hidden=true;vi.removeAttribute('src');t.textContent=d.text;t.hidden=false;ac.hidden=false;}
+            if(d.blob){curm=null;vi.src=u;vi.hidden=false;t.hidden=true;ac.hidden=true;}else{curm=d;vi.hidden=true;vi.removeAttribute('src');t.textContent=d.text;t.hidden=false;ac.hidden=false;}
             vc.textContent=d.name;view.hidden=false;});
           x.addEventListener('click',function(){if(!confirm('"'+d.name+'" 서류를 이 폰에서 지울까요?'))return;tx('readwrite',function(o){return o.delete(d.id);}).then(render);});
           c.appendChild(im);c.appendChild(n);c.appendChild(x);grid.appendChild(c);
@@ -1379,10 +1386,18 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       }).catch(function(){grid.textContent='서류를 불러오지 못했어요';});
     }
     document.getElementById('docclose').addEventListener('click',function(){view.hidden=true;vi.removeAttribute('src');vi.hidden=false;document.getElementById('doctxt').hidden=true;});
-    document.getElementById('docmemo').addEventListener('click',function(){
-      var nm=prompt('메모 이름 (예: 숙소 예약번호)');if(!nm)return;var tx=prompt('내용을 붙여 넣으세요');if(!tx)return;
-      tx2(nm,tx);});
-    function tx2(nm,t){tx('readwrite',function(o){return o.add({name:nm.slice(0,30),text:t.slice(0,2000),t:Date.now()});}).then(render).catch(function(){alert('저장하지 못했어요');});}
+    /* 메모 쓰기·고치기: 여러 줄을 그대로 입력할 수 있는 입력창 */
+    var ed=document.getElementById('memoed'),en=document.getElementById('medname'),et=document.getElementById('medtext'),editing=null,curm=null;
+    function openEd(rec){editing=rec||null;en.value=rec?rec.name:'';et.value=rec?rec.text:'';ed.hidden=false;setTimeout(function(){(rec?et:en).focus();},50);}
+    document.getElementById('medcancel').addEventListener('click',function(){ed.hidden=true;editing=null;});
+    document.getElementById('medsave').addEventListener('click',function(){
+      var nm=en.value.trim(),t=et.value;if(!nm){alert('메모 이름을 적어 주세요');en.focus();return;}if(!t.trim()){alert('내용을 적어 주세요');et.focus();return;}
+      var rec=editing?{id:editing.id,name:nm.slice(0,30),text:t.slice(0,4000),t:editing.t,u:Date.now()}:{name:nm.slice(0,30),text:t.slice(0,4000),t:Date.now()};
+      tx('readwrite',function(o){return editing?o.put(rec):o.add(rec);}).then(function(){
+        if(editing){curm=rec;document.getElementById('doctxt').textContent=rec.text;vc.textContent=rec.name;}
+        ed.hidden=true;editing=null;render();}).catch(function(){alert('저장하지 못했어요');});});
+    document.getElementById('docmemo').addEventListener('click',function(){openEd(null);});
+    document.getElementById('docedit').addEventListener('click',function(){if(curm)openEd(curm);});
     document.getElementById('doccopy').addEventListener('click',function(){var t=document.getElementById('doctxt').textContent;try{navigator.clipboard.writeText(t).then(function(){alert('복사했어요');});}catch(e){}});
     inp.addEventListener('change',function(){
       var fs=[].slice.call(inp.files);if(!fs.length)return;
