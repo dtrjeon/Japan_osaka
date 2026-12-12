@@ -81,8 +81,8 @@ h1{font-size:24px;line-height:1.2;margin:6px 0 4px;font-weight:900;text-wrap:bal
 body.compact header{padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:6px}
 body.compact h1{font-size:18px;margin:2px 0}
 body.compact header .sub{display:none}
-body.compact:not(.hopen) .facts{display:none}
-body.compact .facts{margin-top:8px}
+body.one:not(.hopen) .facts{display:none}
+body.one .facts{margin-top:8px}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
 .fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
 .fact b{display:block;font-size:10.5px;color:var(--muted);font-weight:500;margin-bottom:2px}
@@ -288,7 +288,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     <div class="eyebrow">2026.12.16 – 12.19 · 3박 4일</div>
     <h1>오사카 여행계획</h1>
     <p class="sub">성인 3명 · 난바와 닛폰바시 중심, 피규어 쇼핑과 겨울 일루미네이션</p>
-    <button type="button" class="mini" id="minifacts" aria-expanded="false" hidden>✈ 제주항공 10:15→12:05 · 18:00 출발 · 🏨 도톤보리 크리스탈 엑스 <span>▾</span></button>
+    <button type="button" class="mini" id="minifacts" aria-expanded="false" hidden>✈ 10:15→12:05 · 18:00 출발 · 🏨 도톤보리 크리스탈 엑스 <span>▾</span></button>
     <div class="facts">
       <div class="fact"><b>가는 편 (12/16)</b><span>제주항공 ICN 10:15 → KIX 12:05</span></div>
       <div class="fact"><b>오는 편 (12/19)</b><span>제주항공 KIX 18:00 출발</span></div>
@@ -1129,7 +1129,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     });
     tabs.forEach(function(t){if(t.getAttribute('aria-selected')==='true'){var w=t.parentNode,l=t.offsetLeft-(w.clientWidth-t.offsetWidth)/2;w.scrollTo?w.scrollTo({left:Math.max(0,l)}):(w.scrollLeft=l);}});
     var cp=(id!=='day1');document.body.classList.toggle('compact',cp);
-    var mf=document.getElementById('minifacts');if(mf){mf.hidden=!cp;if(!cp){document.body.classList.remove('hopen');mf.setAttribute('aria-expanded','false');}}
+    document.body.classList.add('one');var mf=document.getElementById('minifacts');if(mf){mf.hidden=false;}
     if (id === 'rmap' && window.__mapInit) window.__mapInit();
     if (id === 'weather' && window.__weatherLoad) window.__weatherLoad();
   }
