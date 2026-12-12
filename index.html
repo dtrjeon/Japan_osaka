@@ -146,6 +146,12 @@ ol.tl > li::before{
 .sum th{width:82px;color:var(--muted);font-weight:500}
 .sum tr:last-child th,.sum tr:last-child td{border-bottom:0}
 .wx{display:inline-block;font-size:11px;font-weight:700;color:var(--navy);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 10px;margin:0 0 14px}
+.wlive{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card)}
+.wlh{display:flex;justify-content:space-between;align-items:center}
+.wnow{font-size:14px;margin:8px 0}.wnow strong{font-size:22px}
+.wdays{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.wd{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;line-height:1.5}
+.wd b{font-size:13px}.wd .t{font-size:15px;font-weight:700}.wd .r{color:#1d4ed8}
 .wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .wbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
 .wbox b{display:block;font-size:10.5px;color:var(--muted);font-weight:500;margin-bottom:2px}
@@ -663,7 +669,8 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
 
 <section class="panel" id="weather" role="tabpanel" aria-labelledby="tab-weather" hidden>
   <h2 style="margin-top:0">12월 중순 오사카 날씨</h2>
-  <div class="wnote">여행일(12/16~12/19)은 아직 일기예보가 나오지 않는 시점이라, 평년 기준으로 정리했어요. 출발 일주일 전쯤 아래 링크에서 예보를 다시 확인하세요.</div>
+  <div class="wlive" id="wlive"><div class="wlh"><b>실시간 오사카 날씨</b><button type="button" id="wrefresh" class="btn" style="padding:6px 10px;font-size:12px">새로고침</button></div><div id="wnow" class="wnow">불러오는 중이에요...</div><div id="wdays" class="wdays"></div><div id="wtime" class="sub"></div></div>
+  <div class="wnote">위는 인터넷에서 가져온 실시간 예보예요(Open-Meteo). 연결이 안 되면 아래 평년 기준을 보세요.</div>
   <div class="wgrid">
     <div class="wbox"><b>평년 낮 기온</b><span>약 12℃</span><small>12월 평균, 하순에는 10℃ 안팎</small></div>
     <div class="wbox"><b>평년 밤 기온</b><span>약 5℃</span><small>하순에는 4℃ 안팎</small></div>
@@ -1035,6 +1042,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       if (on && focus) t.focus();
     });
     if (id === 'rmap' && window.__mapInit) window.__mapInit();
+    if (id === 'weather' && window.__weatherLoad) window.__weatherLoad();
   }
   tabs.forEach(function(t, i){
     t.addEventListener('click', function(){
@@ -1139,6 +1147,43 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     document.querySelectorAll('.auto summary').forEach(function(sm){
       if([].some.call(sm.parentNode.querySelectorAll('li > b'),function(b){return b.textContent.indexOf('❤')===0;})) sm.textContent+=' · ❤️=다른 식사 카드에도 나오는 곳';
     });
+  })();
+
+  /* 오사카 실시간 날씨 (Open-Meteo, 키 없이 조회) */
+  (function(){
+    var now=document.getElementById('wnow'),days=document.getElementById('wdays'),tm=document.getElementById('wtime'),btn=document.getElementById('wrefresh');
+    if(!now) return;
+    var WC={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개',51:'약한 이슬비',53:'이슬비',55:'강한 이슬비',61:'약한 비',63:'비',65:'강한 비',66:'어는 비',67:'어는 비',71:'약한 눈',73:'눈',75:'많은 눈',77:'싸락눈',80:'약한 소나기',81:'소나기',82:'강한 소나기',85:'눈 소나기',86:'눈 소나기',95:'천둥번개',96:'천둥번개와 우박',99:'천둥번개와 우박'};
+    var IC=function(c){return c===0||c===1?'☀️':c===2?'⛅':c===3?'☁️':c===45||c===48?'🌫️':(c>=51&&c<=67)||(c>=80&&c<=82)?'🌧️':(c>=71&&c<=77)||c===85||c===86?'❄️':c>=95?'⛈️':'🌤️';};
+    var WD=['일','월','화','수','목','금','토'];
+    function hint(mx,mn,pp){var h=mx>=14?'가벼운 코트':mx>=9?'코트나 경량 패딩':'두꺼운 패딩';if(mn<=4)h+=', 저녁엔 목도리와 장갑';if(pp>=40)h+=', 우산 필수';else if(pp>=20)h+=', 접이식 우산';return h;}
+    function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+    function load(){
+      now.textContent='불러오는 중이에요...';
+      var u='https://api.open-meteo.com/v1/forecast?latitude=34.6937&longitude=135.5023&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Asia%2FTokyo&forecast_days=16';
+      fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
+        var c=j.current;now.innerHTML='';
+        now.appendChild(el('span','',IC(c.weather_code)+' 지금 오사카 '));
+        now.appendChild(el('strong','',Math.round(c.temperature_2m)+'℃'));
+        now.appendChild(el('span','',' (체감 '+Math.round(c.apparent_temperature)+'℃) · '+(WC[c.weather_code]||'')+' · 바람 '+Math.round(c.wind_speed_10m/3.6)+'m/s'));
+        days.innerHTML='';
+        var d=j.daily,any=false;
+        d.time.forEach(function(t,i){
+          if(t<'2026-12-16'||t>'2026-12-19') return; any=true;
+          var dt=new Date(t+'T00:00:00+09:00'),box=el('div','wd');
+          box.appendChild(el('b','',(dt.getMonth()+1)+'/'+dt.getDate()+' '+WD[dt.getDay()]+' '+IC(d.weather_code[i])+' '+(WC[d.weather_code[i]]||'')));
+          var l=el('div','t',Math.round(d.temperature_2m_max[i])+'℃ / '+Math.round(d.temperature_2m_min[i])+'℃');box.appendChild(l);
+          box.appendChild(el('div','r','비 올 확률 '+(d.precipitation_probability_max[i]==null?'-':d.precipitation_probability_max[i]+'%')+' · 바람 최대 '+Math.round(d.wind_speed_10m_max[i]/3.6)+'m/s'));
+          box.appendChild(el('div','',hint(d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_probability_max[i]||0)));
+          days.appendChild(box);
+        });
+        if(!any) days.appendChild(el('div','sub','여행일 예보가 아직 없어요. 아래 평년 기준을 보세요.'));
+        var n=new Date();tm.textContent='업데이트 '+n.getHours()+':'+('0'+n.getMinutes()).slice(-2)+' (탭을 열 때마다 새로 가져와요)';
+      }).catch(function(){now.textContent='예보를 가져오지 못했어요. 인터넷 연결을 확인하고 새로고침을 눌러 주세요.';days.innerHTML='';tm.textContent='';});
+    }
+    btn.addEventListener('click',load);
+    var last=0;window.__weatherLoad=function(){if(Date.now()-last<600000)return;last=Date.now();load();};
+    window.__weatherLoad();
   })();
 
   /* 지도 탭 + 내 주변 맛집 */
