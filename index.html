@@ -515,6 +515,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
   <div class="dayhead"><span class="date">12/17</span><span class="dayname">목요일 · 피규어와 점등</span></div>
   <p class="daytitle">낮은 닛폰바시, 저녁은 우메다 굿즈와 나카노시마</p>
   <span class="wx">낮은 실내 위주 · 저녁 나카노시마 강바람, 목도리 필수</span>
+  <p class="sub" style="margin:8px 0"><span class="tag warn">비 예보 89%</span> 이날은 닛폰바시 쇼핑과 우메다 지하 쇼핑가 위주라 대부분 실내예요. 우산과 방수 신발을 챙기고, 19:50 나카노시마 점등은 비가 심하면 건너뛰어요.</p>
   <div class="mapbox" data-map="day2a"></div>
   <div class="mapbox" data-map="day2b"></div>
   <ol class="tl">
@@ -586,7 +587,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         </ul>
       </div></div></li>
     <li><div class="time">18:30</div><div class="card"><h3>우메다에서 저녁</h3><p>맛집 탭에 등록된 우메다 맛집이 아래에 자동으로 나와요</p><div class="auto" data-areas="um" data-cats=""></div></div></li>
-    <li><div class="time">19:50</div><div class="card"><h3>나카노시마 빛의 르네상스</h3><p>우메다에서 지하철이나 걸어서 요도야바시 쪽으로 이동해요. 중앙공회당 프로젝션 매핑은 17:30~21:20에 12분 간격이고, 빛의 마켓은 16:00~22:00, 무료예요</p>
+    <li><div class="time">19:50</div><div class="card"><h3>나카노시마 빛의 르네상스</h3><p><b>비가 많이 오면</b> 건너뛰고 우메다 지하(백화점 디저트, 헵파이브 관람차)에서 시간을 보내고 호텔로 돌아가도 좋아요</p><p>우메다에서 지하철이나 걸어서 요도야바시 쪽으로 이동해요. 중앙공회당 프로젝션 매핑은 17:30~21:20에 12분 간격이고, 빛의 마켓은 16:00~22:00, 무료예요</p>
       <div class="tags"><span class="tag">12/11~12/25</span></div>
       <a class="map" href="https://www.google.com/maps/search/?api=1&query=Osaka+City+Central+Public+Hall&hl=ko">중앙공회당 지도</a></div></li>
     <li><div class="time">21:00</div><div class="card tap"><button type="button" class="tapbtn" aria-expanded="false" onclick="var d=this.nextElementSibling,o=this.getAttribute('aria-expanded')==='true';this.setAttribute('aria-expanded',String(!o));d.hidden=o;this.querySelector('.chev').textContent=o?'이동 방법 보기 ▾':'이동 방법 접기 ▴'"><h3>호텔 복귀 (닛폰바시역 하차)</h3><p>우메다에서 호텔까지 약 30분이에요</p>
@@ -1153,6 +1154,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     function seed(){return DEF.map(function(d,i){return {id:'b'+i,cat:d[0],name:d[1],amt:d[2],cur:d[3],qty:d[4]};});}
     try{rows=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}
     if(!Array.isArray(rows))rows=seed();rows.forEach(function(r){if(!(+r.qty>0))r.qty=1;});
+    try{var bf=localStorage.getItem('osaka-bswap');if(bf!=='2'){if(bf==='1')rows.forEach(function(r){r.name=String(r.name).replace(/12\/1([78])/g,function(m,d){return '12/1'+(d==='7'?'8':'7');});});localStorage.setItem('osaka-bswap','2');save();}}catch(e){}
     function save(){try{localStorage.setItem(K,JSON.stringify(rows));}catch(e){}}
     var list=document.getElementById('blist'),sum=document.getElementById('bsum'),ft=document.getElementById('bfxt');
     function rate(){var c=null;try{c=JSON.parse(localStorage.getItem('osaka-fx2')||'null');}catch(e){}return c&&c.JPY?c.JPY:8.48;}
