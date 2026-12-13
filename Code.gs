@@ -95,7 +95,7 @@ function doPost(e) {
     }
     if (b.action === 'budgetget') {
       var gsh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('예산'), grows = [];
-      if (gsh) { var gv = gsh.getDataRange().getValues(); for (var gi = 1; gi < gv.length; gi++) var nw = String(gv[0][4]) === '인원'; grows.push({ id: String(gv[gi][0]), cat: String(gv[gi][1]), name: String(gv[gi][2]), amt: Number(gv[gi][3]) || 0, qty: nw ? (Number(gv[gi][4]) || 1) : 1, cur: String(gv[gi][nw ? 5 : 4]) === 'KRW' ? 'KRW' : 'JPY' }); }
+      if (gsh) { var gv = gsh.getDataRange().getValues(); var nw = gv.length > 0 && String(gv[0][4]) === '인원'; for (var gi = 1; gi < gv.length; gi++) { grows.push({ id: String(gv[gi][0]), cat: String(gv[gi][1]), name: String(gv[gi][2]), amt: Number(gv[gi][3]) || 0, qty: nw ? (Number(gv[gi][4]) || 1) : 1, cur: String(gv[gi][nw ? 5 : 4]) === 'KRW' ? 'KRW' : 'JPY' }); } }
       return out_({ ok: true, rows: grows });
     }
     if (b.action === 'rdel') {
