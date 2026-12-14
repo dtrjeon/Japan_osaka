@@ -590,6 +590,10 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         </ul>
       </div></div></li>
     <li><div class="time">18:30</div><div class="card"><h3>우메다에서 저녁</h3><p>맛집 탭에 등록된 우메다 맛집이 아래에 자동으로 나와요</p><div class="auto" data-areas="um" data-cats=""></div></div></li>
+    <li><div class="time">19:15</div><div class="card"><h3>그랜드프런트 오사카 (선택)</h3><p>JR 오사카역 북쪽의 대형 쇼핑·식당 복합 건물이에요. 크리스마스 트리 조명쇼가 평일 16:00~24:00에 15분마다 있어요(북관 1층 나레지 플라자). 우메카타 광장의 샴페인 골드 일루미네이션은 매일 17:00~24:00 점등이에요. 키디랜드나 데파치카를 줄이면 시간이 나요. 저녁 먹기 전후에 잠깐 들러도 좋아요</p>
+      <div class="tags"><span class="tag">~12/25 트리·조명</span><span class="tag">보통 무료 (현장 확인)</span></div>
+      <p>호소다 마모루 원점展(~1/4)도 같은 건물에서 열려요. 유료 여부와 시간은 공식 사이트를 확인하세요</p>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&query=Grand+Front+Osaka&hl=ko">그랜드프런트 지도</a></div></li>
     <li><div class="time">19:50</div><div class="card"><h3>나카노시마 빛의 르네상스</h3><p>우메다에서 지하철이나 걸어서 요도야바시 쪽으로 이동해요. 중앙공회당 프로젝션 매핑은 17:30~21:20에 12분 간격이고, 빛의 마켓은 16:00~22:00, 무료예요</p>
       <div class="tags"><span class="tag">12/11~12/25</span></div>
       <a class="map" href="https://www.google.com/maps/search/?api=1&query=Osaka+City+Central+Public+Hall&hl=ko">중앙공회당 지도</a></div></li>
@@ -1044,6 +1048,7 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     yodobashi:{ic:'🛒',name:'요도바시 우메다 (아식스 워킹 7층)',lat:34.7043986,lng:135.4967176},
     kiddy:{ic:'🧸',name:'키디랜드 (한큐 삼번가 북관)',lat:34.7060219,lng:135.4982622},
     hep:{ic:'📚',name:'점프샵 (HEP FIVE 6층)',lat:34.7037836,lng:135.4998647},
+    gfo:{ic:'🎄',name:'그랜드프런트 오사카',lat:34.7049,lng:135.4957},
     hall:{ic:'🏛️',name:'오사카시 중앙공회당',lat:34.6935485,lng:135.5039123},
     castle:{ic:'🏯',name:'오사카성',lat:34.6872571,lng:135.5258546},
     tsuten:{ic:'🗼',name:'츠텐카쿠',lat:34.6524992,lng:135.5063058},
@@ -1062,8 +1067,8 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       url:dirUrl(ll(P.nipponbashi), ll(P.glico), [ll(P.hotel)], 'walking')},
     day2a:{title:'12/18 닛폰바시 쇼핑 약도', stops:['hotel','suruga','annex','mandarake'], route:[0,1,2,3,0],
       url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.suruga),'アニメイト大阪日本橋 別館',ll(P.mandarake)], 'walking')},
-    day2b:{title:'12/18 닛폰바시에서 우메다·나카노시마까지', stops:['nippon','yodobashi','kiddy','hep','hall','hotel'], route:[0,1,2,3,4,5],
-      url:dirUrl(ll(P.nippon), ll(P.hotel), [ll(P.yodobashi), ll(P.kiddy), ll(P.hep), ll(P.hall)], 'transit')},
+    day2b:{title:'12/18 닛폰바시에서 우메다·나카노시마까지', stops:['nippon','yodobashi','kiddy','hep','gfo','hall','hotel'], route:[0,1,2,3,4,5,6],
+      url:dirUrl(ll(P.nippon), ll(P.hotel), [ll(P.yodobashi), ll(P.kiddy), ll(P.hep), ll(P.gfo), ll(P.hall)], 'transit')},
     day3:{title:'12/17 역사박물관·스파월드 약도', stops:['hotel','rekihaku','spa'], route:[0,1,2,0],
       url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.rekihaku), ll(P.spa)], 'transit')}
   };
