@@ -173,6 +173,7 @@ ol.tl > li::before{
 .wlive{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--card)}
 .wlh{display:flex;justify-content:space-between;align-items:center}
 .wnow{font-size:14px;margin:8px 0}.wnow strong{font-size:22px}
+.wp{font-size:13px;margin:3px 0;line-height:1.4}
 .wdays{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .wd{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px;line-height:1.5}
 .wd b{font-size:13px}.wd .t{font-size:15px;font-weight:700}.wd .r{color:#1d4ed8}
@@ -1349,20 +1350,28 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
     function load(){
       now.textContent='불러오는 중이에요...';
-      var u='https://api.open-meteo.com/v1/forecast?latitude=34.6937&longitude=135.5023&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Asia%2FTokyo&forecast_days=16';
+      var u='https://api.open-meteo.com/v1/forecast?latitude=34.6937&longitude=135.5023&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=weather_code,temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Asia%2FTokyo&forecast_days=16';
       fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
         var c=j.current;now.innerHTML='';
         now.appendChild(el('span','',IC(c.weather_code)+' 지금 오사카 '));
         now.appendChild(el('strong','',Math.round(c.temperature_2m)+'℃'));
         now.appendChild(el('span','',' (체감 '+Math.round(c.apparent_temperature)+'℃) · '+(WC[c.weather_code]||'')+' · 바람 '+Math.round(c.wind_speed_10m/3.6)+'m/s'));
         days.innerHTML='';
-        var d=j.daily,any=false;
+        var d=j.daily,any=false,h=j.hourly||{time:[]},PER=[['오전',6,12],['오후',12,18],['저녁',18,22]];
         d.time.forEach(function(t,i){
           if(t<'2026-12-16'||t>'2026-12-19') return; any=true;
           var dt=new Date(t+'T00:00:00+09:00'),box=el('div','wd');
           box.appendChild(el('b','',(dt.getMonth()+1)+'/'+dt.getDate()+' '+WD[dt.getDay()]+' '+IC(d.weather_code[i])+' '+(WC[d.weather_code[i]]||'')));
           var l=el('div','t',Math.round(d.temperature_2m_max[i])+'℃ / '+Math.round(d.temperature_2m_min[i])+'℃');box.appendChild(l);
           box.appendChild(el('div','r','비 올 확률 '+(d.precipitation_probability_max[i]==null?'-':d.precipitation_probability_max[i]+'%')+' · 바람 최대 '+Math.round(d.wind_speed_10m_max[i]/3.6)+'m/s'));
+          PER.forEach(function(P){
+            var cs=[],ts=[],ps=[];
+            h.time.forEach(function(ht,k){if(ht.slice(0,10)!==t)return;var hr=+ht.slice(11,13);if(hr<P[1]||hr>=P[2])return;
+              if(h.weather_code[k]!=null)cs.push(h.weather_code[k]);if(h.temperature_2m[k]!=null)ts.push(h.temperature_2m[k]);if(h.precipitation_probability&&h.precipitation_probability[k]!=null)ps.push(h.precipitation_probability[k]);});
+            if(!cs.length)return;
+            var code=Math.max.apply(null,cs),pp=ps.length?Math.max.apply(null,ps):null,lo=Math.round(Math.min.apply(null,ts)),hi=Math.round(Math.max.apply(null,ts));
+            box.appendChild(el('div','wp',P[0]+' '+IC(code)+' '+(WC[code]||'')+' · '+(lo===hi?lo:lo+'~'+hi)+'℃'+(pp==null?'':' · 비 '+pp+'%')));
+          });
           box.appendChild(el('div','',hint(d.temperature_2m_max[i],d.temperature_2m_min[i],d.precipitation_probability_max[i]||0)));
           days.appendChild(box);
         });
