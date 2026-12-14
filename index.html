@@ -637,6 +637,14 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
         <a class="btn" href="https://www.osakamushis.jp/">공식 사이트</a>
       </div></div></li>
     <li><div class="time">12:00</div><div class="card"><h3>점심</h3><p>박물관 주변 오테마에·다니마치 일대, 또는 쓰루하시(야키니쿠 골목)로 한 정거장 이동해 먹어요. 식당 영업시간은 방문 전에 지도에서 확인하세요</p></div></li>
+    <li><div class="time">13:00</div><div class="card"><h3>박물관 → 신사이바시 (지하철)</h3><p>다니마치욘초메역에서 지하철로 약 10분, 환승 1회예요</p>
+      <ul class="tipl">
+        <li>다니마치욘초메역에서 주오선(녹색) <b>코스모스퀘어 방면(서쪽)</b>을 타고 두 정거장 뒤 <b>혼마치역</b>에서 내려요</li>
+        <li>혼마치역에서 미도스지선(빨강)으로 갈아타 <b>난바·나카모즈 방면</b>을 타고 한 정거장 뒤 <b>신사이바시역</b>에서 내려요</li>
+        <li>신사이바시역 지하에서 파르코와 다이마루로 바로 이어져 비를 맞지 않아요. 요금은 1회 190~240엔 정도예요 (ICOCA 사용)</li>
+        <li>쇼핑이 끝나면 신사이바시역에서 난바 방면 미도스지선이나 걸어서 도톤보리 호텔로 돌아가요. 걸어서 약 10~15분이에요</li>
+      </ul>
+      <a class="btn" href="https://www.google.com/maps/dir/?api=1&origin=Osaka+Museum+of+History&destination=Daimaru+Shinsaibashi&travelmode=transit">박물관에서 길찾기</a></div></li>
     <li><div class="time">13:30</div><div class="card"><h3>신사이바시 파르코 → 다이마루 쇼핑</h3><p>비 오는 날에도 지하 연결 통로로 이어져 우산 없이 다닐 수 있어요. 파르코는 위층에서 아래로, 다이마루는 아래에서 위로 올라가며 사요</p>
       <p><b>파르코 (위 → 아래)</b><br>9~11F 핸즈 (9F 잡화·가방, 10F 헬스뷰티, 11F 툴·문구·인테리어)<br>7F 무인양품<br>6F 팝컬처존: 지브리, 팝마트, 미피, 레고, 짱구, 커비, 캡콤, 고질라<br>1F 포터, 휴먼메이드, 바오바오, 언더커버</p>
       <p><b>다이마루 (아래 → 위)</b><br>B1F 볼앤체인<br>1F SHIRO 향수 (2026년 2월 오픈, 대기줄이 있어 오픈 직후나 저녁이 덜 붐벼요)<br>4F 비비안 레드라벨, MoMA 디자인스토어 (남관 4F에도 면세 카운터가 있어요)<br>9F 포켓몬센터 오사카 DX, 점프샵<br>9F 면세 카운터 ★ 여기서 한 번에 환급받고 마무리</p>
@@ -1025,6 +1033,8 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     hall:{ic:'🏛️',name:'오사카시 중앙공회당',lat:34.6935485,lng:135.5039123},
     castle:{ic:'🏯',name:'오사카성',lat:34.6872571,lng:135.5258546},
     tsuten:{ic:'🗼',name:'츠텐카쿠',lat:34.6524992,lng:135.5063058},
+    parco:{ic:'🛍️',name:'신사이바시 파르코 (대략 위치)',lat:34.6713,lng:135.5011,approx:true},
+    daimaru:{ic:'🛍️',name:'다이마루 신사이바시 (대략 위치)',lat:34.6735,lng:135.5013,approx:true},
     rekihaku:{ic:'🏛️',name:'오사카 역사박물관 (대략 위치)',lat:34.6811,lng:135.5230,approx:true},
     spa:{ic:'♨️',name:'스파월드 (대략 위치)',lat:34.6488,lng:135.5058,approx:true}
   };
@@ -1042,8 +1052,8 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
       url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.suruga),'アニメイト大阪日本橋 別館',ll(P.mandarake)], 'walking')},
     day2b:{title:'12/18 닛폰바시에서 우메다·나카노시마까지', stops:['nippon','yodobashi','kiddy','hep','gfo','hall','hotel'], route:[0,1,2,3,4,5,6],
       url:dirUrl(ll(P.nippon), ll(P.hotel), [ll(P.yodobashi), ll(P.kiddy), ll(P.hep), ll(P.gfo), ll(P.hall)], 'transit')},
-    day3:{title:'12/17 역사박물관 약도', stops:['hotel','rekihaku'], route:[0,1,0],
-      url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.rekihaku)], 'transit')}
+    day3:{title:'12/17 역사박물관·신사이바시 약도', stops:['hotel','rekihaku','parco','daimaru'], route:[0,1,2,3,0],
+      url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.rekihaku), ll(P.parco), ll(P.daimaru)], 'transit')}
   };
 
   var W = 340, H = 250, PAD = 34;
