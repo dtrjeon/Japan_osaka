@@ -1094,6 +1094,7 @@ ol.tl > li > .mvbar button{white-space:nowrap}
     suruga:{ic:'🛍️',name:'스루가야 닛폰바시 본관',lat:34.6602042,lng:135.5057106},
     annex:{ic:'🧸',name:'애니메이트 별관 (대략 위치)',lat:34.6585,lng:135.506,approx:true},
     mandarake:{ic:'🎎',name:'만다라케 그랜드 카오스',lat:34.659152,lng:135.5056105},
+    soba:{ic:'🍜',name:'데우치 소바 슈하리 (대략 위치)',lat:34.6668,lng:135.5072,approx:true},
     nippon:{ic:'🛍️',name:'닛폰바시 쇼핑 지역',lat:34.6602,lng:135.5057},
     yodobashi:{ic:'🛒',name:'요도바시 우메다 (아식스 워킹 7층)',lat:34.7043986,lng:135.4967176},
     kiddy:{ic:'🧸',name:'키디랜드 (한큐 삼번가 북관)',lat:34.7060219,lng:135.4982622},
@@ -1118,8 +1119,8 @@ ol.tl > li > .mvbar button{white-space:nowrap}
   var MAPS = {
     day1:{title:'12/16 이동 약도', stops:['nipponbashi','hotel','glico'], route:[0,1,2],
       url:dirUrl(ll(P.nipponbashi), ll(P.glico), [ll(P.hotel)], 'walking')},
-    day2a:{title:'12/18 닛폰바시 쇼핑 약도', stops:['hotel','suruga','annex','mandarake'], route:[0,1,2,3,0],
-      url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.suruga),'アニメイト大阪日本橋 別館',ll(P.mandarake)], 'walking')},
+    day2a:{title:'12/18 닛폰바시 쇼핑 약도', stops:['hotel','suruga','annex','mandarake','soba'], route:[0,1,2,3,4,0],
+      url:dirUrl(ll(P.hotel), ll(P.hotel), [ll(P.suruga),'アニメイト大阪日本橋 別館',ll(P.mandarake),ll(P.soba)], 'walking')},
     day2b:{title:'12/18 닛폰바시에서 우메다·나카노시마까지', stops:['nippon','yodobashi','kiddy','hep','gfo','hall','hotel'], route:[0,1,2,3,4,5,6],
       url:dirUrl(ll(P.nippon), ll(P.hotel), [ll(P.yodobashi), ll(P.kiddy), ll(P.hep), ll(P.gfo), ll(P.hall)], 'transit')},
     day3:{title:'12/17 스파월드·신사이바시 약도', stops:['hotel','spa','parco','daimaru'], route:[0,1,2,3,0],
