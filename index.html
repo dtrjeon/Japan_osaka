@@ -291,6 +291,18 @@ ol.tl > li::before{
 .m-txt{fill:var(--muted);font-size:10px;font-family:var(--font)}
 .m-scale{stroke:var(--muted);stroke-width:2}
 footer{margin-top:28px;color:var(--muted);font-size:10.5px}
+.rbar{display:flex;gap:8px;align-items:center;margin:10px 0 6px;flex-wrap:wrap}
+.rbar button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink,inherit);border-radius:999px;padding:7px 13px;cursor:pointer}
+.rbar button.on{background:#c44a35;color:#fff;border-color:#c44a35}
+.rbar .rhint{font-size:12px;opacity:.7}
+.mvbar{display:none;grid-column:2;justify-content:flex-end;gap:8px;margin:0 0 0 14px}
+.panel.redit .mvbar{display:flex;margin-top:8px}
+.panel.redit ol.tl > li{row-gap:0}
+ol.tl > li > .mvbar button{white-space:nowrap}
+.mvbar button{font:inherit;font-size:15px;width:44px;height:36px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer}
+.mvbar .grip{width:100%;height:44px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-weight:700}
+.panel.redit .card.drag{background:#fff3ee;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.panel.redit .card{outline:2px dashed #c44a35;outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -1870,6 +1882,66 @@ footer{margin-top:28px;color:var(--muted);font-size:10.5px}
     q.addEventListener('input',apply);
     apply();
   })();
+</script>
+<script>
+(function(){
+  var DAYS=['day1','day2','day3','day4'];
+  function lget(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function lset(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  DAYS.forEach(function(d){
+    var panel=document.getElementById(d); if(!panel) return;
+    var ol=panel.querySelector('ol.tl'); if(!ol) return;
+    var lis=[].filter.call(ol.children,function(li){return li.tagName==='LI'&&li.querySelector(':scope > .card');});
+    if(lis.length<2) return;
+    lis.forEach(function(li,i){li.querySelector(':scope > .card').setAttribute('data-oi',i);});
+    var KEY='osaka-order-'+d;
+    function cardOf(li){return li.querySelector(':scope > .card');}
+    function place(order){ /* order[slot]=원래 카드 번호 */
+      var by={};lis.forEach(function(li){var c=cardOf(li);by[c.getAttribute('data-oi')]=c;});
+      order.forEach(function(oi,slot){var c=by[String(oi)];if(c){var li=lis[slot],bar=li.querySelector(':scope > .mvbar');li.insertBefore(c,bar||null);}});
+    }
+    function cur(){return lis.map(function(li){return +cardOf(li).getAttribute('data-oi');});}
+    function save(){var o=cur(),same=o.every(function(v,i){return v===i;});if(same)lset(KEY,'');else lset(KEY,JSON.stringify(o));}
+    function refresh(){}
+    function swap(i,j){
+      var a=cardOf(lis[i]),b=cardOf(lis[j]);
+      var ba=lis[i].querySelector(':scope > .mvbar'),bb=lis[j].querySelector(':scope > .mvbar');
+      lis[i].insertBefore(b,ba);lis[j].insertBefore(a,bb);
+      save();refresh();
+    }
+    lis.forEach(function(li,i){
+      var bar=document.createElement('div');bar.className='mvbar';
+      var h=document.createElement('button');h.type='button';h.className='grip';
+      h.textContent='☰ 여기를 눌러 끌어서 옮기기';h.setAttribute('aria-label','카드를 끌어서 다른 카드와 바꾸기');
+      var cd=-1;
+      h.addEventListener('pointerdown',function(e){
+        e.preventDefault();cd=lis.indexOf(li);cardOf(lis[cd]).classList.add('drag');
+        try{h.setPointerCapture(e.pointerId);}catch(x){}
+      });
+      h.addEventListener('pointermove',function(e){
+        if(cd<0) return;
+        var y=e.clientY,k=-1;
+        for(var n=0;n<lis.length;n++){var r=lis[n].getBoundingClientRect();if(y>=r.top&&y<r.bottom){k=n;break;}}
+        if(k>=0&&k!==cd){cardOf(lis[cd]).classList.remove('drag');swap(cd,k);cd=k;cardOf(lis[cd]).classList.add('drag');}
+        if(y<90)window.scrollBy(0,-14);else if(y>window.innerHeight-90)window.scrollBy(0,14);
+      });
+      function end(){if(cd>=0){cardOf(lis[cd]).classList.remove('drag');cd=-1;}}
+      h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+      bar.appendChild(h);li.appendChild(bar);
+    });
+    var tb=document.createElement('div');tb.className='rbar';
+    var tg=document.createElement('button');tg.type='button';tg.textContent='↕ 카드 순서 바꾸기';
+    var rs=document.createElement('button');rs.type='button';rs.textContent='처음 순서로';rs.hidden=true;
+    var hint=document.createElement('span');hint.className='rhint';hint.hidden=true;hint.textContent='카드 아래 ☰ 버튼을 누른 채 다른 카드 위로 끌면 서로 바뀌어요. 시간 칸은 그대로예요';
+    tg.addEventListener('click',function(){var on=!panel.classList.contains('redit');panel.classList.toggle('redit',on);tg.classList.toggle('on',on);tg.textContent=on?'✓ 순서 바꾸기 끝내기':'↕ 카드 순서 바꾸기';rs.hidden=hint.hidden=!on;});
+    rs.addEventListener('click',function(){if(!confirm('이 날의 카드를 처음 순서로 되돌릴까요?'))return;place(lis.map(function(_,i){return i;}));save();refresh();});
+    tb.appendChild(tg);tb.appendChild(rs);tb.appendChild(hint);
+    ol.parentNode.insertBefore(tb,ol);
+    var saved=lget(KEY);
+    if(saved){try{var o=JSON.parse(saved);if(Array.isArray(o)&&o.length===lis.length&&o.slice().sort(function(a,b){return a-b;}).every(function(v,i){return v===i;}))place(o);}catch(e){}}
+    refresh();
+  });
+})();
 </script>
 </body>
 </html>
